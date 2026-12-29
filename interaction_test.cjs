@@ -17,7 +17,7 @@ require('./showroom_fixture.cjs')(async (browser, base) => {
     }).observe({type:'event',durationThreshold:16,buffered:true})
   })
   await p.goto(base)
-  await p.locator('.js .slider-controls').waitFor()
+  await p.locator('.js .overture').waitFor()
   const results = {}
   async function sample(name, locator, expected) {
     const start = await p.evaluate(() => performance.now())

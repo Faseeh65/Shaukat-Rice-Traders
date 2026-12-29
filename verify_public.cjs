@@ -3,7 +3,7 @@ const {chromium}=require('./.review/node_modules/playwright')
 const assert=require('node:assert/strict')
 const path=require('node:path')
 process.env.TEMP=process.env.TMP=path.resolve('.review')
-const base=process.argv.includes('--candidate')?'http://127.0.0.1:5317':'http://127.0.0.1:5318'
+const base=process.argv.includes('--candidate')?'http://127.0.0.1:5317':'http://127.0.0.1:5320'
 const pages=['/','/shop','/about','/wholesale','/contact','/delivery','/policies','/cart']
 const indexed=pages.slice(0,4)
 const site='https://rice.test'
@@ -97,13 +97,13 @@ async function main(){
   await page.setViewportSize({width:390,height:844})
   await page.goto(base)
   await page.waitForSelector('html.js')
-  await page.getByRole('button',{name:'Next slide'}).click()
-  await page.waitForSelector('.hero[data-scene=biryani]')
-  await page.getByRole('button',{name:'Previous slide'}).click()
-  await page.waitForSelector('.hero[data-scene=impression]')
+  await page.locator('[data-choice="1"]').focus()
+  await page.locator('[data-plate="1"].selected').waitFor()
+  await page.evaluate(()=>scrollTo(0,0))
+  await page.waitForFunction(()=>!document.querySelector('.opening').inert)
   await page.locator('[data-finder]').click()
   await page.locator('.drawer [data-dish]').first().click()
-  await page.locator('.drawer .cooking-note').waitFor({timeout:7000})
+  await page.locator('.drawer .plate-card').waitFor({timeout:7000})
   await page.keyboard.press('Escape')
   await page.locator('#menu').click()
   await page.locator('nav a[href="/shop"]').click()

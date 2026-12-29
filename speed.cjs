@@ -29,9 +29,9 @@ async function measure(b,base){
         await page.waitForTimeout(5000)
         const metrics=await page.evaluate(()=>{
           const resources=performance.getEntriesByType('resource')
-          return {...window.score,ttfb:Math.round(performance.getEntriesByType('navigation')[0].responseStart),heroEnd:Math.round(resources.find(e=>e.name.includes('/impression-'))?.responseEnd||0),bytes:[...resources,...performance.getEntriesByType('navigation')].reduce((s,e)=>s+e.transferSize,0),
+          return {...window.score,ttfb:Math.round(performance.getEntriesByType('navigation')[0].responseStart),heroEnd:Math.round(resources.find(e=>e.name.includes('/studio'))?.responseEnd||0),bytes:[...resources,...performance.getEntriesByType('navigation')].reduce((s,e)=>s+e.transferSize,0),
             js:resources.filter(e=>/\.m?js$/.test(e.name)).reduce((s,e)=>s+e.transferSize,0),
-            hero:resources.find(e=>e.name.includes('/impression-'))?.transferSize}
+            hero:resources.find(e=>e.name.includes('/studio'))?.transferSize}
         })
         runs.push({route,cache,...metrics})
         console.log(JSON.stringify(runs.at(-1)))

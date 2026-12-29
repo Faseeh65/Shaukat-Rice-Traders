@@ -1,4 +1,5 @@
 import type { View, Offer } from './model'
+import { Journey, Dining, Trade, DishPhoto, dishLabel } from './journey'
 import { guides } from './public-site'
 import { Grain, Hidden, Icon } from './shell'
 type Props = { v: View | import('./public-site').PublicView }
@@ -6,95 +7,13 @@ const detail = (p: Offer) => '/rice/' + encodeURIComponent(p.product)
 const dishUrl = (name: string) => '/shop?dish=' + encodeURIComponent(name)
 const amount = (v: View, p: Offer) => v.currency + ' ' + p.price.toLocaleString('en-US')
 
-export function Landing({ v }: Props) {
-  const p = v.offers[0]
-  return (
-    <section
-      className="hero"
-      data-scene="impression"
-      aria-label="Rice collection highlights"
-      aria-roledescription="carousel"
-    >
-      <div className="landscape">
-        <picture>
-        <source media="(max-width: 740px)" srcSet="/static/impression-580.webp" />
-        <img
-          src="/static/impression-1024.webp"
-          width="1024"
-          height="1024"
-          alt=""
-          fetchPriority="high"
-        />
-        </picture>
-      </div>
-      <div className="study" aria-hidden="true">
-        <span className="glass" />
-      </div>
-      <div className="hero-copy">
-        <div className="eyeline">
-          <span />
-          <span id="chapter">{v.samples ? 'The rice collection' : 'Shaukat Rice Traders'}</span>
-        </div>
-        <h1 aria-live="polite">
-          <span>{v.display?.headline ?? 'Rice for home'}</span>
-          <em>{v.display?.accent ?? 'and trade.'}</em>
-        </h1>
-        <p>{v.display?.intro ?? 'The same price for households, restaurants and wholesale buyers.'}</p>
-        <div className="choices">
-          <a href="/shop" className="button">
-            <span>Shop rice</span>
-            <Icon />
-          </a>
-          <a className="finder" href="#guide" data-finder="">
-            Find my rice <Icon name="diagonal" />
-          </a>
-        </div>
-      </div>
-      <div className="hero-foot">
-        <div className="slider-controls" hidden>
-          <button type="button" aria-label="Previous slide" data-step="-1">
-            <Icon />
-          </button>
-          <button type="button" aria-label="Next slide" data-step="1">
-            <Icon />
-          </button>
-          <span className="counter">01</span>
-          <span className="track">
-            <i />
-          </span>
-          <span>03</span>
-        </div>
-        <a className="explore" href="#collection">
-          Explore collection <Icon name="down" />
-        </a>
-        {p?.asset && (
-          <a href={detail(p)} className="spotlight">
-            <img
-              src={'/photo/' + p.asset + '?size=card'}
-              loading="lazy"
-              fetchPriority="low"
-              alt=""
-              width="64"
-              height="64"
-            />
-            <span>
-              <small>Featured rice</small>
-              {p.name}
-            </span>
-            <Icon name="diagonal" />
-          </a>
-        )}
-      </div>
-    </section>
-  )
-}
-
+export function Landing({v}:Props){return <Journey v={v}/>}
 function Dishes({ v }: Props) {
   return (
     <>
       {v.dishes.map((d, i) => (
         <a key={d} href={dishUrl(d)} data-dish="">
-          <small>{'0' + (i + 1)}</small>
+          <DishPhoto index={i}/><small>{'0' + (i + 1)}</small>
           {d === 'Everyday' ? 'Everyday meals' : d}
           <Icon name="diagonal" />
         </a>
@@ -102,49 +21,8 @@ function Dishes({ v }: Props) {
     </>
   )
 }
-export function Guide({ v }: Props) {
-  return (
-    <>
-      <section className="guide" id="guide">
-        <div className="food-photo">
-          <img
-            loading="lazy"
-            width="1881"
-            height="836"
-            src="/static/biryani.webp"
-            srcSet="/static/biryani-compact.webp 850w, /static/biryani.webp 1881w"
-            sizes="(max-width: 740px) 100vw, 60vw"
-            fetchPriority="low"
-            alt="Biryani with long grains, fresh mint and saffron in a copper handi"
-          />
-        </div>
-        <div className="guide-copy">
-          <div className="eyeline">
-            <span />
-            Rice guide
-          </div>
-          <h2>
-            What’s <em>cooking?</em>
-          </h2>
-          <p>Choose a dish to find a grain that suits it.</p>
-          <Dishes v={v} />
-        </div>
-      </section>
-      <section className="trade">
-        <div className="eyeline">
-          <span />
-          Wholesale
-        </div>
-        <h2>
-          For kitchens <em>of every size.</em>
-        </h2>
-        <p>Buying for a restaurant, a shop or your family? Every pack has one price, however you buy.</p>
-        <a href="/wholesale" className="button">
-          Wholesale enquiries <Icon />
-        </a>
-      </section>
-    </>
-  )
+export function Guide({v}:Props){
+  return <><Dining/><Trade/></>
 }
 export function Drawer({ v }: Props) {
   return (
@@ -152,7 +30,7 @@ export function Drawer({ v }: Props) {
       <dialog className="drawer" aria-labelledby="panel-title">
         <div className="drawer-top">
           <h2 id="panel-title" tabIndex={-1}>
-            Find my rice
+            Find your rice
           </h2>
           <button type="button" aria-label="Close panel" data-close="">
             ×
@@ -226,7 +104,7 @@ function Card({ v, p, index }: {v:View; p: Offer; index: number }) {
 }
 function Listing({ v }: Props) {
   const filtered = v.q || v.stock || v.dish
-  const notes = v.publicOnly ? guides.filter(([dish,...text]) =>
+  const notes = v.publicOnly || v.dish ? guides.filter(([dish,...text]) =>
     (!v.dish || dish===v.dish) && [dish,...text].join(' ').toLowerCase().includes(v.q.toLowerCase())) : []
   function url(page: number) {
     const params = new URLSearchParams()
@@ -246,16 +124,17 @@ function Listing({ v }: Props) {
               Our collection
             </div>
             <h2>
-              Discover <em>our rice</em>
+              {v.publicOnly?<>Rice by <em>dish.</em></>:<>Our <em>rice.</em></>}
             </h2>
           </div>
           <a href="/shop">
-            View all rice <Icon name="diagonal" />
+            {v.publicOnly?'Browse guide':'View all rice'} <Icon name="diagonal" />
           </a>
         </div>
       ) : (
         <>
           <h1>{v.title}</h1>
+          <div className="shop-intro"><div className="folio">Shaukat Rice Traders</div><p>{v.publicOnly?'Explore the rice guide by dish.':'Choose a grain and compare packs. One price for retail and wholesale.'}</p></div>
           <div className="dish-tabs">
             <a href="/shop" aria-current={!v.dish ? 'page' : undefined}>
               All rice
@@ -269,7 +148,7 @@ function Listing({ v }: Props) {
           <form action="/shop" className="search">
             {v.dish && <Hidden fields={{ dish: v.dish }} />}
             <label>
-              Search rice
+              {v.publicOnly?'Search the guide':'Search rice'}
               <input type="search" id="search" name="q" defaultValue={v.q} maxLength={60} />
             </label>
             {!v.publicOnly && <label>
@@ -280,12 +159,26 @@ function Listing({ v }: Props) {
           </form>
         </>
       )}
-      {v.publicOnly && <p>Online orders are currently closed. Explore our cooking guide by dish.</p>}
-      <div className="product-grid">
-        {notes.map(([dish,title,body])=><article className="product cooking-note" key={dish}>
-          <small>{dish}</small>
-          {v.mode==='home'?<h3>{title}</h3>:<h2>{title}</h2>}<p>{body}</p>
-        </article>)}
+      {v.publicOnly && <div className="availability"><p>Online orders are currently closed.</p>
+        <a className="underline" href="/wholesale">Planning a larger order? <Icon name="diagonal"/></a></div>}
+      <div className={'product-grid'+(v.publicOnly?' guide-grid':'')+(v.dish?' by-dish':'')}>
+        {notes.map((note)=>{
+          const i=guides.indexOf(note)
+          return <article className="plate-card" key={note[0]}>
+            <div className="plate-image"><DishPhoto index={i}/></div>
+            <div><small>0{i+1} / {note[1]}</small>
+              {v.mode==='home'?<h3>{dishLabel(i)}</h3>:<h2>{dishLabel(i)}</h2>}
+              <p>{note[2]}</p>
+              {!v.dish && <a data-dish="" className="underline" href={dishUrl(note[0])}>Explore dish <Icon name="diagonal"/></a>}
+              {v.dish && <><p className="technique">{[
+                'Spread the rice loosely over the masala. Seal the pot for the final dum, then lift gently from the base to serve.',
+                'Give the rice a few minutes off the heat before lifting the lid. Fluff from the edges to avoid crushing the grains.',
+                'For a simple dal chawal, spoon the dal over the rice just before serving so the grains keep their texture.',
+                'Build the bowl with warm grains first. Finish with fresh herbs, a squeeze of lemon and a little crunch.'
+              ][i]}</p><a href="/shop" className="underline">Browse all rice <Icon/></a></>}
+            </div>
+          </article>
+        })}
         {!v.publicOnly && v.offers.map((p, i) => (
           <Card v={v} p={p} index={i} key={p.product} />
         ))}
@@ -454,7 +347,7 @@ export function Store({ v }: Props) {
     <div className="editorial">
       <div className="story-image">
         <img
-          src={['wholesale', 'policies'].includes(v.mode) ? '/static/rice.webp' : '/static/field.webp'}
+          src={v.mode==='wholesale'?'/static/sorting.webp':v.mode==='about'?'/static/field.webp':v.mode==='contact'?'/static/handi.webp':'/static/rice.webp'}
           alt=""
         />
       </div>
@@ -463,7 +356,9 @@ export function Store({ v }: Props) {
           <span />
           Shaukat Rice Traders
         </div>
-        <h1>{v.title}</h1>
+        <h1>{v.mode==='wholesale'?<>Rice for <em>trade.</em></>:v.title}</h1>
+        {v.mode==='wholesale' && <div className="b2b"><p>Restaurants, retailers and caterers pay the same price per pack as household buyers.</p>
+          <details><summary>Prepare your enquiry</summary><p>List the dishes you serve, your preferred pack size, how much rice you need and your delivery area. Include a preferred date for repeat orders.</p></details></div>}
         {v.demo && ['wholesale', 'contact'].includes(v.mode) ? (
           <>
             <p>
@@ -511,8 +406,9 @@ export function Store({ v }: Props) {
               : 'No areas available.'}
           </>
         ) : (
-          <p>{v.display?.[v.mode] || v.copy}</p>
+          <p>{v.publicOnly && v.mode==='wholesale'?'Online enquiries are currently closed.':v.display?.[v.mode] || v.copy}</p>
         )}
+        {v.mode==='wholesale' && v.publicOnly && <a className="underline" href="/contact">Contact availability <Icon name="diagonal"/></a>}
         {shop}
       </div>
     </div>

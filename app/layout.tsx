@@ -40,7 +40,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
       <head>
         <link
           rel="preload"
-          href="/static/fonts/cormorant-garamond-latin-500-normal.woff2"
+          href="/static/fonts/instrument-serif-latin-400-normal.woff2"
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"
@@ -51,6 +51,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
           ...(['admin', 'workspace', 'team'].includes(v.mode) ? ['desk'] : []),
           'atelier',
           'checkout',
+          'journey',
         ].map((name) => (
           <link key={name} rel="stylesheet" href={'/static/' + name + '.css'} />
         ))}

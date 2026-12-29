@@ -2,6 +2,7 @@ import { view } from '../model'
 import { notFound } from 'next/navigation'
 import { origin } from '../public-site'
 import { Store, Guide, Landing, Drawer } from '../store'
+import { Selection } from '../journey'
 import { Checkout } from '../checkout'
 import { Admin, Navigation } from '../admin'
 export default async function Page() {
@@ -20,10 +21,11 @@ export default async function Page() {
           }).replace(/</g,'\\u003c') }} />
         )}
         {home && <Landing v={v} />}
-        <section className={owner ? 'paper desk' : 'paper'}>
+        {home && <Selection/>}
+        {(!home || !v.publicOnly) && <section className={owner ? 'paper desk' : 'paper'}>
           {!v.publicOnly && owner && <Navigation v={v} />}
           {v.publicOnly && v.mode==='cart' ? (
-            <><h1>{v.title}</h1><p>{v.copy}</p><a className="button" href="/shop">Explore rice</a></>
+            <div className="basket-empty"><img src="/static/rice.webp" width="480" height="480" alt=""/><div><div className="folio">Shaukat Rice Traders</div><h1>Your cart is empty.</h1><p>{v.copy}</p><a className="button" href="/shop">Explore rice</a></div></div>
           ) : !v.publicOnly && checkout ? (
             <Checkout v={v} />
           ) : !v.publicOnly && (owner || ['team', 'login'].includes(v.mode)) ? (
@@ -31,7 +33,7 @@ export default async function Page() {
           ) : (
             <Store v={v} />
           )}
-        </section>
+        </section>}
         {home && <Guide v={v} />}
       </main>
       {shop && <Drawer v={v} />}

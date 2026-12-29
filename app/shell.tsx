@@ -87,11 +87,11 @@ export function Header({ v }: { v: Pick<View,'demo'|'samples'|'path'|'count'> })
         <Brand />
         <nav id="navigation" aria-label="Main">
           {Object.entries({
-            '/': 'Home',
+
             '/shop': 'Shop rice',
             '/#guide': 'Rice guide',
             '/wholesale': 'Wholesale',
-            '/about': 'About us',
+            '/about': 'Our story',
           }).map(([path, label]) => (
             <a key={path} href={path} aria-current={v.path === path ? 'page' : undefined}>
               {label}
@@ -127,7 +127,7 @@ export function Footer({ v }: { v: Pick<View,'demo'> }) {
           pack.
         </p>
         <a href="/contact" className="write">
-          Make an enquiry <Icon name="diagonal" />
+          {v.demo?'Make an enquiry':'Contact information'} <Icon name="diagonal" />
         </a>
       </div>
       <div className="directory">
@@ -158,6 +158,7 @@ export function Footer({ v }: { v: Pick<View,'demo'> }) {
         )}
         <a href="#top">Back to top ↑</a>
       </div>
+      <a href="/" className="monument" aria-label="Shaukat Rice Traders home">Shaukat <em>Rice</em> Traders</a>
       <div className="engraving" aria-hidden="true">
         <svg viewBox="0 0 1440 180" preserveAspectRatio="none" fill="none" stroke="currentColor">
           {Array.from({ length: 21 }, (_, i) => (

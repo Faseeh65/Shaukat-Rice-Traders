@@ -19,7 +19,7 @@ function find() {
   pending?.abort()
   status.textContent = ''
   body.replaceChildren(...Array.from(chooser.children, (child) => child.cloneNode(true)))
-  open('Find my rice')
+  open('Find your rice')
 }
 function link(text: string, url: string, action = '', style = '') {
   const a = document.createElement('a')
@@ -40,7 +40,7 @@ async function load(url: string, mode: 'matches' | 'pack' | 'bag', form?: HTMLFo
   saving = writing
   const payload = form ? new FormData(form) : undefined
   status.textContent = writing ? 'Updating cart…' : 'Loading…'
-  open(mode === 'matches' ? 'Rice for your dish' : mode === 'pack' ? 'Choose your pack' : 'Your cart')
+  open(mode === 'matches' ? target.searchParams.get('dish') || 'Rice for your dish' : mode === 'pack' ? 'Choose your pack' : 'Your cart')
   body.replaceChildren()
   try {
     const result = await fetch(target, {
@@ -86,6 +86,9 @@ async function load(url: string, mode: 'matches' | 'pack' | 'bag', form?: HTMLFo
       const cart = source.querySelector('.page-cart .paper')
       if (!cart) throw Error()
       count.textContent = source.querySelector('.bag b')?.textContent ?? '0'
+      const bag=count.closest('.bag')
+      bag?.classList.add('changed')
+      setTimeout(()=>bag?.classList.remove('changed'),380)
       const lines = cart.querySelectorAll('form[action="/cart/set"]')
       if (lines.length) {
         fragment.append(...lines)
@@ -149,22 +152,4 @@ if (typeof dialog?.showModal === 'function' && 'any' in AbortSignal && 'timeout'
     e.preventDefault()
     void load(form.action, 'bag', form)
   })
-}
-
-// Inspect the miniature landscape with a real optical crop on fine pointers.
-const study = document.querySelector<HTMLElement>('.study')
-const glass = document.querySelector<HTMLElement>('.glass')
-if (study && glass && matchMedia('(hover:hover) and (pointer:fine)').matches) {
-  study.onpointermove = (e) => {
-    if (!document.documentElement.classList.contains('animate')) return
-    const box = study.getBoundingClientRect()
-    const x = e.clientX - box.left,
-      y = e.clientY - box.top,
-      r = glass.offsetWidth / 2
-    glass.style.transform = 'translate(' + (x - r) + 'px,' + (y - r) + 'px)'
-    glass.style.backgroundSize = box.width * 1.95 + 'px auto'
-    glass.style.backgroundPosition = r - x * 1.95 + 'px ' + (r - y * 1.95) + 'px'
-    glass.classList.add('active')
-  }
-  study.onpointerleave = () => glass.classList.remove('active')
 }
