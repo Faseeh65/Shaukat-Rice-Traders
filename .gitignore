@@ -1,0 +1,30 @@
+# Local settings, private training data and disposable reviews
+.env*
+!.env.example
+instance/
+*.sqlite*
+.review/
+
+# Next.js and TypeScript
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.eslintcache
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Local diagnostics and generated test output
+*.log
+.coverage
+coverage/
+htmlcov/
+playwright-report/
+test-results/

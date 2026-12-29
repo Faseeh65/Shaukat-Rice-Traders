@@ -1,0 +1,6 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+python local_admin.py open
+pause
+

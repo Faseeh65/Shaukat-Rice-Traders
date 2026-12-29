@@ -1,0 +1,110 @@
+*{box-sizing:border-box}
+:root{--ink:#082e23;--pine:#06382b;--gold:#ebc889;--paper:#faf5e9;--pad:6vw}
+body{margin:0;color:var(--ink);background:var(--paper);font:1rem/1.55 Arial,sans-serif;overflow-wrap:anywhere}
+a,button{color:inherit;text-underline-offset:.35em}
+a:hover{ text-decoration:underline }
+button,input,select{font:inherit}
+a,button,input,select{touch-action:manipulation}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+[hidden]{display:none!important}
+.skip{position:absolute;top:-100px;z-index:10;background:white;padding:12px}
+.skip:focus{top:10px;left:10px}
+aside{text-align:center;background:var(--gold);padding:8px}
+header,nav,.brand,.tools,.tools a,.button,button,footer,.heading,.heading a,.row,form,.empty{display:flex;align-items:center}
+header,footer{background:#052b20;color:var(--paper);padding:0 var(--pad);justify-content:space-between}
+header{min-height:96px;border-bottom:1px solid #e3c89242;position:relative;z-index:3;gap:12px}
+header a,.button,.heading a,.row{text-decoration:none}
+.brand{gap:9px;font:2.05rem/.98 Georgia,serif;letter-spacing:-.04em}
+.brand small{font:600 .61rem/1.4 Arial;letter-spacing:.27em;text-transform:uppercase;display:block;margin-top:5px;color:var(--gold)}
+.grain{color:var(--gold)}
+nav{gap:3vw}
+nav a,.tools a,footer a{display:inline-flex;align-items:center;min-height:44px;font-size:.96rem}
+nav [aria-current]{color:var(--gold);box-shadow:inset 0 -1px var(--gold)}
+.tools{gap:18px}
+.tools a{justify-content:center;min-width:44px}
+.tools .bag{gap:10px;border:1px solid #eacb8c8c;border-radius:30px;padding:0 19px}
+.bag b{background:var(--gold);color:var(--ink);font-size:.8rem;border-radius:50%;width:22px;text-align:center;line-height:22px}
+button,.button{border:0;cursor:pointer;justify-content:center;border-radius:50px;padding:0 25px;min-height:48px;color:var(--paper);background:var(--pine);font-weight:600;width:fit-content;gap:20px}
+.button{min-height:56px;padding:0 29px;gap:30px}
+.button:focus-visible,form button:focus-visible{outline-color:var(--ink)}
+.hero{position:relative;isolation:isolate;background:radial-gradient(ellipse at 30% 50%,#0b4534,#052b20 75%);color:var(--paper);overflow:hidden}
+h1,h2,.row strong{font:normal clamp(3rem,5vw,6rem)/1.04 Georgia,serif;letter-spacing:-.045em;margin:0}
+em{color:var(--gold);font-weight:400}
+.hero .button{background:var(--gold);color:#072a1f}
+.hero .button:focus-visible{outline-color:white}
+.button:hover,form button:hover{background:#165541;text-decoration:none}
+.hero .button:hover{background:#f9da9e}
+#reduce,#menu{background:none;color:inherit;font-weight:400;gap:9px;padding:0;min-width:44px}
+#reduce{position:absolute;bottom:12px;left:var(--pad);font-size:.83rem;color:#f5ebd7}
+#reduce[aria-pressed=true]{text-decoration:underline}
+.paper{padding:clamp(48px,5vw,100px) var(--pad) 100px;min-height:62vh}
+.hero+.paper{min-height:0}
+.paper h1{margin-bottom:40px}
+.paper h2{font-size:clamp(2.3rem,4.15vw,6rem)}
+.paper p{max-width:60ch;margin:24px 0;font-size:1.14rem}
+.heading{justify-content:space-between;gap:16px;padding-bottom:30px;border-bottom:1px solid #b4b3a0;flex-wrap:wrap}
+.heading a{gap:15px;min-height:44px;font-weight:600}
+.empty{gap:14px;padding-top:28px;flex-wrap:wrap}
+.empty .grain{color:#876636}
+.row{justify-content:space-between;gap:20px;padding:32px 0;border-bottom:1px solid #b4b3a0;flex-wrap:wrap}
+.row strong{font-size:2rem}
+footer{gap:24px;padding-block:40px;flex-wrap:wrap}
+footer span{margin-right:auto;font:1.6rem Georgia}
+form{align-items:end;gap:18px;flex-wrap:wrap;margin:24px 0;padding-block:18px;border-bottom:1px solid #b4b3a0}
+input:not([type=checkbox]),select{display:block;background:transparent;border:1px solid currentColor;color:inherit;border-radius:6px;height:48px;padding:8px;width:min(76vw,290px)}
+label,form a{min-height:44px;line-height:2.5}
+@media(prefers-reduced-motion:no-preference){
+ .animate .grain ellipse{animation:lift .68s cubic-bezier(.22,1,.36,1) both}
+ .animate .grain ellipse:nth-child(even){animation-delay:.08s}
+ .animate .button svg,.animate .row svg{transition:transform .18s}
+ .animate :is(.button,.row):is(:hover,:focus-visible) svg{transform:translateX(5px)}
+}
+@keyframes lift{from{transform:translateY(6px)}}
+.mobile-menu{display:none}
+@media(max-width:960px){
+ header{flex-wrap:wrap;padding-block:14px;min-height:78px}
+ nav{order:3;width:100%;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
+ .mobile-menu{display:block}
+ #menu{display:grid;place-items:center;list-style:none;min-height:48px;cursor:pointer}
+ #menu::-webkit-details-marker{display:none}
+ header:not(:has(.mobile-menu[open])) nav{display:none}
+ .tools{gap:6px}
+}
+@media(max-width:780px){
+ :root{--pad:5.5vw}
+ .hero{display:flex;flex-direction:column}
+ #reduce{bottom:10px;left:auto;right:var(--pad);background:#04251eeb;padding:0 14px}
+ .heading{padding-bottom:16px;gap:4px}
+ .paper{padding-top:38px}
+ .empty p{flex:1;min-width:160px}
+ footer{gap:12px 24px}
+ footer span{width:100%}
+}
+@media(max-width:560px){
+ .brand{font-size:1.55rem;gap:4px}
+ .brand small{font-size:.46rem}
+ .brand svg{width:32px;height:42px}
+ .bag span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .tools .bag{border:0;padding:0;gap:4px}
+ .tools{gap:0}
+ header{gap:4px}
+ .button{min-height:50px}
+}
+.row{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) 30px}
+.row:is(:hover,:focus-visible){background:#f0e7d6}
+.pages{display:flex;gap:20px;padding-top:32px;align-items:center}
+.pages a{padding:10px}
+button:disabled{cursor:default;opacity:.8}
+@media(max-width:700px){
+ .row{grid-template-columns:1fr auto;gap:6px;padding:22px 0}
+ .row strong{grid-column:1/-1}
+ .row svg{justify-self:end}
+}
+
+.paper .pack-title{font:600 1.05rem Arial;letter-spacing:0;margin-bottom:16px}
+.packs{display:flex;flex-wrap:wrap;gap:12px}
+.packs a{display:grid;gap:4px;padding:16px 22px;border:1px solid #7b8d80;border-radius:9px;text-decoration:none;max-width:100%}
+.packs a[aria-current]{background:var(--pine);color:var(--paper)}
+.packs a:hover{box-shadow:0 0 0 2px var(--ink)}
+.packs a:focus-visible{outline-color:var(--ink)}
+.packs span{font-size:.91rem}

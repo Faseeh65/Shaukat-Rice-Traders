@@ -1,0 +1,27 @@
+{
+  "name": "shaukat-rice-storefront",
+  "private": true,
+  "engines": {
+    "node": ">=24.14.1"
+  },
+  "scripts": {
+    "start": "python app.py",
+    "dev": "python app.py --dev",
+    "demo": "python fixture.py --samples",
+    "check": "tsc --noEmit",
+    "test": "node --test web/*.test.mts",
+    "acceptance": "npm run check && npm test && python -m unittest -q && node browser_test.cjs && node checkout_test.cjs && node visual_test.cjs && node acceptance_browser.cjs",
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}
