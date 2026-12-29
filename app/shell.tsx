@@ -76,7 +76,7 @@ function Brand() {
     </a>
   )
 }
-export function Header({ v }: { v: View }) {
+export function Header({ v }: { v: Pick<View,'demo'|'samples'|'path'|'count'> }) {
   return (
     <>
       <a className="skip" href="#main">
@@ -117,7 +117,7 @@ export function Header({ v }: { v: View }) {
     </>
   )
 }
-export function Footer({ v }: { v: View }) {
+export function Footer({ v }: { v: Pick<View,'demo'> }) {
   return (
     <footer className="estate">
       <div className="signature">

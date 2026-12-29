@@ -21,7 +21,7 @@ def main():
         target = Path(folder)
         for name in ("app","web","public","demo_art"):
             shutil.copytree(root/name,target/name)
-        for pattern in ("*.py","*.sql","*.mjs","requirements.txt","package.json","package-lock.json","tsconfig.json"):
+        for pattern in ("*.py","*.sql","*.mjs","proxy.ts","requirements.txt","package.json","package-lock.json","tsconfig.json"):
             for source in root.glob(pattern):
                 shutil.copy2(source,target/source.name)
         env=dict(os.environ, NEXT_TELEMETRY_DISABLED="1",PYTHONNOUSERSITE="1")

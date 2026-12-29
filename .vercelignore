@@ -1,0 +1,16 @@
+instance/
+.review/
+.next/
+node_modules/
+__pycache__/
+.venv/
+.env*
+*.sqlite*
+*.log
+*.py
+*.sql
+*.cmd
+*.cjs
+demo_art/
+requirements.txt
+render-server.mjs

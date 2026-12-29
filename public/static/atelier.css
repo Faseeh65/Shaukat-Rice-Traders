@@ -1,3 +1,6 @@
+.cooking-note{border-top:1px solid #94774b;padding:24px 4px}
+.product.cooking-note :is(h2,h3){font:500 clamp(1.8rem,2.4vw,3rem)/1 var(--serif);letter-spacing:-.035em;margin:12px 0}
+.paper .cooking-note p,.drawer .cooking-note p{font-size:1rem;line-height:1.6;margin:14px 0;color:#345444}
 /* The grain study */
 .hero[data-scene=impression]{background:radial-gradient(ellipse at 71% 40%,#164932,#063625 39%,#03291f 70%,#03251d);min-height:clamp(710px,88svh,1020px)}
 .hero[data-scene=impression] .landscape:after{display:none}

@@ -1,6 +1,7 @@
 import type { View, Offer } from './model'
+import { guides } from './public-site'
 import { Grain, Hidden, Icon } from './shell'
-type Props = { v: View }
+type Props = { v: View | import('./public-site').PublicView }
 const detail = (p: Offer) => '/rice/' + encodeURIComponent(p.product)
 const dishUrl = (name: string) => '/shop?dish=' + encodeURIComponent(name)
 const amount = (v: View, p: Offer) => v.currency + ' ' + p.price.toLocaleString('en-US')
@@ -15,15 +16,16 @@ export function Landing({ v }: Props) {
       aria-roledescription="carousel"
     >
       <div className="landscape">
+        <picture>
+        <source media="(max-width: 740px)" srcSet="/static/impression-580.webp" />
         <img
           src="/static/impression-1024.webp"
-          srcSet="/static/impression-580.webp 580w, /static/impression-1024.webp 1024w"
-          sizes="(max-width:740px) 100vw, 52vw"
           width="1024"
           height="1024"
           alt=""
           fetchPriority="high"
         />
+        </picture>
       </div>
       <div className="study" aria-hidden="true">
         <span className="glass" />
@@ -161,18 +163,18 @@ export function Drawer({ v }: Props) {
       </dialog>
       <div id="chooser" hidden>
         <p className="question">What’s cooking?</p>
-        <p>Choose a dish to see matching rice and available packs.</p>
+        <p>{v.publicOnly ? 'Choose a dish for cooking tips.' : 'Choose a dish to see matching rice and available packs.'}</p>
         <div className="recipes">
           <Dishes v={v} />
         </div>
         <a href="/shop" className="button">
-          Shop all rice <Icon />
+          {v.publicOnly?'View rice guide':'Shop all rice'} <Icon />
         </a>
       </div>
     </>
   )
 }
-function Card({ v, p, index }: Props & { p: Offer; index: number }) {
+function Card({ v, p, index }: {v:View; p: Offer; index: number }) {
   const early = v.mode === 'shop' && index < 2
   return (
     <article className="product">
@@ -224,6 +226,8 @@ function Card({ v, p, index }: Props & { p: Offer; index: number }) {
 }
 function Listing({ v }: Props) {
   const filtered = v.q || v.stock || v.dish
+  const notes = v.publicOnly ? guides.filter(([dish,...text]) =>
+    (!v.dish || dish===v.dish) && [dish,...text].join(' ').toLowerCase().includes(v.q.toLowerCase())) : []
   function url(page: number) {
     const params = new URLSearchParams()
     if (v.q) params.set('q', v.q)
@@ -268,19 +272,24 @@ function Listing({ v }: Props) {
               Search rice
               <input type="search" id="search" name="q" defaultValue={v.q} maxLength={60} />
             </label>
-            <label>
+            {!v.publicOnly && <label>
               <input type="checkbox" name="stock" value="1" defaultChecked={!!v.stock} /> In stock
-            </label>
+            </label>}
             <button>Search</button>
             <a href="/shop">Reset</a>
           </form>
         </>
       )}
+      {v.publicOnly && <p>Online orders are currently closed. Explore our cooking guide by dish.</p>}
       <div className="product-grid">
-        {v.offers.map((p, i) => (
+        {notes.map(([dish,title,body])=><article className="product cooking-note" key={dish}>
+          <small>{dish}</small>
+          {v.mode==='home'?<h3>{title}</h3>:<h2>{title}</h2>}<p>{body}</p>
+        </article>)}
+        {!v.publicOnly && v.offers.map((p, i) => (
           <Card v={v} p={p} index={i} key={p.product} />
         ))}
-        {!v.offers.length && (
+        {!v.offers.length && !notes.length && (
           <div className="empty">
             <Grain />
             <p>
@@ -308,7 +317,7 @@ function Listing({ v }: Props) {
     </>
   )
 }
-function Detail({ v }: Props) {
+function Detail({ v }: {v:View}) {
   const p = v.item
   return (
     <>
@@ -421,7 +430,7 @@ function Detail({ v }: Props) {
 }
 export function Store({ v }: Props) {
   if (v.mode === 'home' || v.mode === 'shop') return <Listing v={v} />
-  if (v.mode === 'detail') return <Detail v={v} />
+  if (!v.publicOnly && v.mode === 'detail') return <Detail v={v} />
   const shop = (
     <a href="/shop" className="button">
       Shop rice <Icon />

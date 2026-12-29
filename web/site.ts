@@ -102,7 +102,7 @@ if (hero) {
     photo.alt = ''
     photo.onload = photo.onerror = () => {
       if (id !== sequence) return
-      const old = scene.querySelectorAll('img')
+      const old = scene.querySelectorAll(':scope > picture, :scope > img')
       if (photo.naturalWidth) {
         photo.className = 'enter'
         scene.append(photo)

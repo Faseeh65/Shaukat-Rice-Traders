@@ -6,6 +6,8 @@
   },
   "scripts": {
     "start": "python app.py",
+    "start:public": "next start --hostname 127.0.0.1",
+    "dev:public": "next dev --hostname 127.0.0.1",
     "dev": "python app.py --dev",
     "demo": "python fixture.py --samples",
     "check": "tsc --noEmit",
