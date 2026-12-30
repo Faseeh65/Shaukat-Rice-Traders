@@ -30,6 +30,8 @@ const server = createServer(async (req, res) => {
     delete req.headers['content-length']
     delete req.headers['content-type']
     req.method = 'GET'
+    // The local operations view uses the catch-all renderer, not the hosted login.
+    if (req.url === '/admin') req.url = '/workspace'
     await handle(req, res)
   } catch {
     if (!res.headersSent) res.writeHead(503)

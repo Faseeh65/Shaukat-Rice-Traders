@@ -1,0 +1,17 @@
+.rice-signin{background:linear-gradient(90deg,#02271eda,#02271e22),url(/static/field.webp) center/cover;min-height:72vh;display:grid;align-items:center;padding:clamp(32px,6vw,96px) var(--pad)}
+.rice-signin section,.rice-admin section{border-radius:12px;background:var(--paper);padding:clamp(22px,4vw,48px)}
+.rice-signin section{width:min(100%,470px);min-width:0}
+.rice-signin .grain{color:#836125}
+.rice-signin h1,.rice-admin h1{font-size:clamp(2.6rem,5vw,4rem);margin:12px 0}
+.rice-signin form,.rice-admin form{display:grid;gap:16px;border:0;padding:0;margin:20px 0 0;grid-template-columns:minmax(0,1fr)}
+.rice-signin form input[name],.rice-signin button,.rice-admin input[name]:not([type=checkbox]){width:100%}
+.rice-signin label,.rice-admin label{min-width:0;line-height:1.7}
+.rice-admin{background:#ebe8dc;padding:42px max(5vw,calc((100% - 1100px)/2))}
+.rice-heading{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.rice-heading form{margin:0}
+.rice-admin section{margin-top:24px}
+.rice-admin h2{font-size:clamp(2rem,4vw,3rem);margin:0}
+.rice-admin details{border-top:1px solid #dcd7c8;padding:16px 0}
+.rice-admin summary{font-weight:600;cursor:pointer}
+.rice-note{padding:14px;background:#f8e8bf;color:#4f360d;border-radius:6px}
+@media(min-width:720px){.rice-admin details form{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -73,7 +73,16 @@ async function main(){
     return [...dom.querySelectorAll('loc')].map(n=>n.textContent)
   },xml)
   assert.deepEqual(urls,active?indexed.map(x=>site+x):[])
-  for(const url of ['/admin','/team','/receipt','/not-a-page','/shop?dish=unknown','/shop?page=900','/rice/unknown']){
+  const login=await page.goto(base+'/admin')
+  assert.equal(login.status(),200)
+  assert.equal(await page.locator('form[action="/admin/action"] input[name="password"]').count(),1)
+  assert.equal(await page.locator('input[name="email"]').count(),1)
+  assert.match(login.headers()['cache-control'],/no-store/)
+  const protectedPage=await fetch(base+'/admin/dashboard',{redirect:'manual'})
+  assert.equal(protectedPage.status,307)
+  assert.equal(protectedPage.headers.get('location'),'/admin')
+  assert.equal((await fetch(base+'/admin/action',{method:'POST',body:new URLSearchParams({action:'save'})})).status,403)
+  for(const url of ['/team','/receipt','/not-a-page','/shop?dish=unknown','/shop?page=900','/rice/unknown']){
     const res=await fetch(base+url)
     console.log(url,res.status)
     if(res.status!==404)bad.push('expected 404 '+url)

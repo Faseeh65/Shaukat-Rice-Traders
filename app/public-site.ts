@@ -1,3 +1,5 @@
+import type { CataloguePack } from '../web/supabase'
+
 export type PublicView = ReturnType<typeof publicView>
 
 // The Vercel application has no access to the workstation's local training database.
@@ -38,6 +40,6 @@ export function publicView(url:string){
   const [mode,title,copy]=valid?page:['missing','Page not found','']
   // Only the display fields needed by the public components are populated.
   return { publicOnly:true as const,mode,path,title,copy,count:0,demo:false as const,samples:false,display:null,
-    dishes:guides.map(g=>g[0]),q,dish,stock:'',page:1,more:false,offers:[],rows:[],areas:[],
+    dishes:guides.map(g=>g[0]),q,dish,stock:'',page:1,more:false,offers:[],catalogue:[] as CataloguePack[],rows:[],areas:[],
     selected_area:'',message:'',indexable:!!valid && !query && indexPaths.includes(path) }
 }

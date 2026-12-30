@@ -103,6 +103,9 @@ function Card({ v, p, index }: {v:View; p: Offer; index: number }) {
   )
 }
 function Listing({ v }: Props) {
+  const packs = v.publicOnly ? v.catalogue.filter(p =>
+    (!v.dish || p.dish === v.dish) &&
+    [p.name, p.pack, p.dish, p.description].join(' ').toLowerCase().includes(v.q.toLowerCase())) : []
   const filtered = v.q || v.stock || v.dish
   const notes = v.publicOnly || v.dish ? guides.filter(([dish,...text]) =>
     (!v.dish || dish===v.dish) && [dish,...text].join(' ').toLowerCase().includes(v.q.toLowerCase())) : []
@@ -148,7 +151,7 @@ function Listing({ v }: Props) {
           <form action="/shop" className="search">
             {v.dish && <Hidden fields={{ dish: v.dish }} />}
             <label>
-              {v.publicOnly?'Search the guide':'Search rice'}
+              {v.publicOnly && !v.catalogue.length?'Search the guide':'Search rice'}
               <input type="search" id="search" name="q" defaultValue={v.q} maxLength={60} />
             </label>
             {!v.publicOnly && <label>
@@ -161,6 +164,12 @@ function Listing({ v }: Props) {
       )}
       {v.publicOnly && <div className="availability"><p>Online orders are currently closed.</p>
         <a className="underline" href="/wholesale">Planning a larger order? <Icon name="diagonal"/></a></div>}
+      {packs.length > 0 && <section aria-label="Rice packs">
+        {packs.map(p => <article className="availability" key={p.sku}>
+          <div><strong>{p.name} · {p.pack}</strong>{p.description && <p>{p.description}</p>}</div>
+          <div>PKR {p.price.toLocaleString('en-US')} · {p.available ? 'In stock' : 'Out of stock'}</div>
+        </article>)}
+      </section>}
       <div className={'product-grid'+(v.publicOnly?' guide-grid':'')+(v.dish?' by-dish':'')}>
         {notes.map((note)=>{
           const i=guides.indexOf(note)
@@ -182,7 +191,7 @@ function Listing({ v }: Props) {
         {!v.publicOnly && v.offers.map((p, i) => (
           <Card v={v} p={p} index={i} key={p.product} />
         ))}
-        {!v.offers.length && !notes.length && (
+        {!v.offers.length && !notes.length && !packs.length && (
           <div className="empty">
             <Grain />
             <p>
