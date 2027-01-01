@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { Hidden } from './shell'
-import type { Row, View } from './model'
+import { Hidden } from '../shell'
+import type { Row, View } from '../model'
 type FieldValue = string | number | null
 export function Field({
   name,

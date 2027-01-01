@@ -1,5 +1,5 @@
 // Client enhancement for the server-rendered Next.js collection.
-export {}
+import { bindQuantityButtons } from './quantity'
 const dialog = document.querySelector<HTMLDialogElement>('.drawer')!
 const body = dialog.querySelector<HTMLElement>('[data-body]')!
 const status = dialog.querySelector<HTMLElement>('.feedback')!
@@ -72,11 +72,7 @@ async function load(url: string, mode: 'matches' | 'pack' | 'bag', form?: HTMLFo
       if (!detail) throw Error()
       detail.querySelectorAll('dialog,.zoom,.back').forEach((n) => n.remove())
       detail.querySelectorAll('.packs a').forEach((a) => a.setAttribute('data-open', ''))
-      const quantity = detail.querySelector<HTMLInputElement>('input[name=qty]')
-      detail.querySelectorAll<HTMLButtonElement>('button[data-qty]').forEach((b) => {
-        b.hidden = false
-        b.onclick = () => (Number(b.dataset.qty) > 0 ? quantity?.stepUp() : quantity?.stepDown())
-      })
+      bindQuantityButtons(detail)
       fragment.append(
         detail,
         link('Full product details ↗', url),

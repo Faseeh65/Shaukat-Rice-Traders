@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readCatalogue } from './supabase.ts'
+import { readCatalogue } from './supabase/catalogue.ts'
 
 const url = 'https://example.supabase.co'
 const key = 'sb_publishable_test'

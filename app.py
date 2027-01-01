@@ -15,6 +15,7 @@ from storefront import page_view
 from controls import Budget
 import team
 import bulk
+from owner_auth import AuthUnavailable, PasswordRejected
 from datetime import date, datetime, timezone
 import csv
 import io
@@ -126,7 +127,7 @@ def create_app(test_db=None, owner_code=None, login_check=None, *, demo_port=Non
             if response.get_etag()[0]:
                 response.set_etag(response.get_etag()[0],weak=True)
         if request.endpoint=="admin" and login_check and request.method=="GET":
-            response.headers["X-Rice-Workspace"]="training"
+            response.headers["X-Rice-Workspace"]="supabase-owner"
         if "nonce" in g:
             response.headers["Content-Security-Policy"] = storefront.policy(g.nonce)
         return response
@@ -147,6 +148,8 @@ def create_app(test_db=None, owner_code=None, login_check=None, *, demo_port=Non
         if isinstance(error,sqlite3.IntegrityError) and str(error)=="Period closed":
             code,message=409,"This period is locked. No changes were recorded."
         if code==403 and request.endpoint=="admin" and demo:
+            if login_check:
+                return owner_login("Check your email, password and admin access. Reload if your session expired."),403
             # An invalid form never grants access. A new GET can also recover a lost session cookie.
             return owner_login("Sign-in failed. Check the workspace and use its latest unused code."),403
         return page_view(title=message,mode="error"), code
@@ -356,27 +359,39 @@ def create_app(test_db=None, owner_code=None, login_check=None, *, demo_port=Non
                                ref=row["ref"],data=json.loads(row["receipt"]))
 
     def owner_login(message=""):
-        return page_view(title="Owner access" if login_check else "Temporary demo access",
+        return page_view(title="Admin sign in" if login_check else "Temporary demo access",
                          mode="login",training=bool(login_check),message=message)
 
     @app.route("/admin",methods=["GET","POST"])
     def admin():
         nonlocal owner_code,active_owner
         if request.method=="POST":
-            code, = fields("code")
             with login_lock:
                 if login_check:
-                    if not login_check(g.db,code):
+                    if set(request.form) != {"csrf","email","password"}:
                         abort(403)
-                elif shop.now()>=code_expiry or not owner_code or not secrets.compare_digest(code.encode(),owner_code.encode()):
-                    abort(403)
+                    try:
+                        uid=login_check(request.form["email"].strip(),request.form["password"])
+                    except AuthUnavailable:
+                        return owner_login("Supabase sign-in is unavailable. Please retry later."),503
+                    if not uid:
+                        abort(403)
+                    with shop.transaction(g.db):
+                        shop.owner(g.db,"owner-test")
+                        shop.event(g.db,"owner-test","login/"+shop.token(),"sign-in",{"uid":uid})
+                else:
+                    code, = fields("code")
+                    if shop.now()>=code_expiry or not owner_code or not secrets.compare_digest(code.encode(),owner_code.encode()):
+                        abort(403)
                 owner_code = None
                 session.clear()
                 active_owner=shop.token()
                 session.update(staff="owner-test",until=shop.now()+900,csrf=shop.token(),access=active_owner)
+                if login_check:
+                    session["owner_uid"]=uid
             return redirect("/admin",303)
         if session.get("until",0)<=shop.now():
-            return owner_login(),401
+            return owner_login(session.pop("notice","")),401
         g.db.execute("BEGIN")
         staff()
         day=request.args.get("day","")
@@ -419,7 +434,8 @@ def create_app(test_db=None, owner_code=None, login_check=None, *, demo_port=Non
             orders.append(dict(ref=row["ref"],data=record,events=events,placed=row["placed"],
                                phase=phases[last],actions=[a for a in shop.NEXT.get(last,[]) if not partial or a!="settle"],
                                outstanding=remaining["due"] if partial else None))
-        return page_view(mode="admin",title="Operations",orders=orders,
+        return page_view(mode="admin",title="Operations",orders=orders,training=bool(login_check),
+                               message=session.pop("notice",""),
                                summary=summary,day=day,page=page,total=total,keyword=keyword,status=status,phases=phases,
                                pools=g.db.execute("""SELECT b.*,a.threshold, (SELECT name FROM offer WHERE pool=b.id AND published=1 LIMIT 1) label
                                   FROM balance b LEFT JOIN pool_alert a ON b.id=a.pool""").fetchall(),
@@ -439,6 +455,33 @@ def create_app(test_db=None, owner_code=None, login_check=None, *, demo_port=Non
         return session["staff"]
 
     app.extensions["rice_sections"]=sections
+
+    @app.post("/admin/password")
+    def change_password():
+        nonlocal active_owner
+        if not login_check:
+            abort(404)
+        with login_lock:
+            staff()
+            if set(request.form)!={"csrf","email","current","password","confirm"}:
+                abort(400)
+            form=request.form
+            try:
+                if form["password"]!=form["confirm"] or len(form["password"])<12:
+                    raise PasswordRejected
+                uid=login_check(form["email"].strip(),form["current"],
+                                owner=session["owner_uid"],new_password=form["password"])
+                if uid!=session["owner_uid"]:
+                    session["notice"]="Check your admin email and current password."
+                else:
+                    active_owner=None
+                    session.clear()
+                    session["notice"]="Password changed. Sign in with your new password."
+            except PasswordRejected:
+                session["notice"]="Choose a different password of at least 12 characters and repeat it exactly."
+            except AuthUnavailable:
+                session["notice"]="Could not confirm the change. Check your connection and try signing in again."
+        return redirect("/admin",303)
 
     @app.post("/admin/team")
     def team_edit():
@@ -599,7 +642,7 @@ def create_app(test_db=None, owner_code=None, login_check=None, *, demo_port=Non
             fields()
             active_owner=None
             session.clear()
-            return redirect("/",303)
+            return redirect("/admin" if login_check else "/",303)
         if command=="link":
             crm.link(g.db,session["staff"],*fields("lead","ref"))
         elif command=="order":

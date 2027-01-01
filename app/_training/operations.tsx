@@ -1,5 +1,5 @@
 import { Fragment } from 'react'
-import type { View } from './model'
+import type { View } from '../model'
 import { Field, Form, Grid, Pools, Select } from './forms'
 type Props = { v: View }
 export function Stock({ v }: Props) {

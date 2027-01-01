@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { api, ApiError, cookieName, sessionToken, signOut, dashboard } from '../session'
+import { cookieName, sessionToken } from '../session'
+import {
+  ApiError, changePassword, currentUser, authorize, savePack, signIn, signOut,
+} from '../../../web/supabase/admin'
 
 const login='/admin'
 const home='/admin/dashboard'
@@ -30,36 +33,44 @@ export async function POST(request:NextRequest) {
     return go(login,'')
   }
   if (action!=='login' && !token) return go(login+'?notice=expired','')
-  let temporary:string|undefined
   try {
-    if (action==='login' || action==='password') {
-      const email=field('email').trim(), password=field('password')
-      if (action==='password') {
-        await dashboard(token!)
-        const user=await api('/auth/v1/user',token,undefined,'GET')
-        if (email.toLowerCase()!==user.email.toLowerCase() || field('new').length<12 ||
-            field('new')!==field('confirm')) return go(home+'?notice=password')
+    if (action === 'login' || action === 'password') {
+      const email = field('email').trim()
+      const password = field('password')
+      let ownerId: string | undefined
+      if (action === 'password' && token) {
+        await authorize(token)
+        const user = await currentUser(token)
+        if (email.toLowerCase() !== user.email.toLowerCase() ||
+            field('new').length < 12 || field('new') !== field('confirm')) {
+          return go(home + '?notice=password')
+        }
+        ownerId = user.id
       }
-      const auth=await api('/auth/v1/token?grant_type=password',undefined,{email,password})
-      temporary=auth.access_token
-      if (!temporary) return go(login+'?notice=denied','')
-      await dashboard(temporary)
-      if (action==='password') {
-        const current=await api('/auth/v1/user',token,undefined,'GET')
-        if (current.id!==auth.user.id) return go(home+'?notice=password')
-        await api('/auth/v1/user',temporary,{password:field('new'),current_password:password},'PUT')
-        await signOut(token!)
-        return go(login+'?notice=changed','')
+
+      const auth = await signIn(email, password)
+      if (!auth) return go(login + '?notice=denied', '')
+      let keepSession = false
+      try {
+        await authorize(auth.access_token)
+        if (action === 'password') {
+          if (!token || !ownerId || ownerId !== auth.user.id) return go(home + '?notice=password')
+          await changePassword(auth.access_token, password, field('new'))
+          await signOut(token)
+          return go(login + '?notice=changed', '')
+        }
+        const response = go(home, auth.access_token)
+        keepSession = true
+        return response
+      } finally {
+        if (!keepSession) await signOut(auth.access_token)
       }
-      const response=go(home,temporary)
-      temporary=undefined
-      return response
     }
     if (action==='save' && token) {
       const change={sku:field('sku'),name:field('name'),pack:field('pack'),price:field('price'),
         revision:field('revision'),stock:field('stock'),previous:field('previous'),
         published:field('published')==='on'?1:0}
-      await api('/rest/v1/rpc/rice_dashboard',token,{change})
+      await savePack(token, change)
       return go(home+'?notice=saved')
     }
     return new NextResponse(null,{status:400})
@@ -70,7 +81,5 @@ export async function POST(request:NextRequest) {
     if (action==='password') return go(home+'?notice=password')
     if (action==='save' && status!==401 && status!==403) return go(home+'?notice=conflict')
     return go(login+'?notice=denied','')
-  } finally {
-    if (temporary) await signOut(temporary)
   }
 }

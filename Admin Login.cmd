@@ -1,6 +1,4 @@
 @echo off
-setlocal
-cd /d "%~dp0"
-python local_admin.py open
-pause
+start "" "https://shaukat-rice-traders245.vercel.app/admin"
+if errorlevel 1 pause
 

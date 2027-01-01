@@ -3,8 +3,17 @@ BEGIN;
 SET LOCAL search_path = rice, pg_catalog;
 DO $$
 BEGIN
-  IF (SELECT count(*) FROM pg_class WHERE relnamespace='rice'::regnamespace AND relkind='r' AND relrowsecurity) <> 39 THEN
+  IF (SELECT count(*) FROM pg_class WHERE relnamespace='rice'::regnamespace AND relkind='r' AND relrowsecurity) <> 50 THEN
     RAISE EXCEPTION 'Missing tables or RLS';
+  END IF;
+  IF (SELECT count(*) FROM pg_class WHERE relnamespace='rice_archive'::regnamespace AND relkind='r' AND relrowsecurity) <> 2
+    OR EXISTS (
+      SELECT FROM pg_class c CROSS JOIN (VALUES ('anon'),('authenticated'),('service_role')) r(role_name)
+      WHERE c.relnamespace='rice_archive'::regnamespace AND c.relkind='r'
+        AND (has_schema_privilege(r.role_name, 'rice_archive', 'USAGE')
+          OR has_table_privilege(r.role_name,c.oid,'SELECT,INSERT,UPDATE,DELETE'))
+    ) THEN
+    RAISE EXCEPTION 'Training archive must be private';
   END IF;
 END $$;
 INSERT INTO pool VALUES ('stock', 5);

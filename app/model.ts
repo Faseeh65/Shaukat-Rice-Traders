@@ -1,7 +1,3 @@
-import { headers } from 'next/headers'
-import { cache } from 'react'
-import { publicView } from './public-site'
-import { readCatalogue } from '../web/supabase'
 import type { Pack } from '../web/catalog.mts'
 
 export type Row = Record<string, string | number | null>
@@ -108,17 +104,3 @@ export type View = {
   closed: string
   sales: Row[] | number
 }
-
-export const view = cache(async (): Promise<View | ReturnType<typeof publicView>> => {
-  const h = await headers()
-  if (process.env.VERCEL || !process.env.RICE_VIEW_URL) {
-    const page = publicView(h.get('x-store-path') ?? '/missing')
-    if (page.mode === 'shop') page.catalogue = await readCatalogue()
-    return page
-  }
-  const id = h.get('x-view')
-  if (!id || !process.env.RICE_VIEW_URL) throw Error('Missing local request context')
-  const result = await fetch(process.env.RICE_VIEW_URL, { headers: { 'x-view': id }, cache: 'no-store' })
-  if (!result.ok) throw Error('Expired local request context')
-  return result.json()
-})

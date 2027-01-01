@@ -1,9 +1,9 @@
-import { view } from '../model'
+import { view } from '../load-view'
 import { notFound } from 'next/navigation'
 import { origin } from '../public-site'
-import { Store, Guide, Landing, Drawer } from '../store'
-import { Selection } from '../journey'
-import { Checkout } from '../checkout'
+import { Store, Drawer } from '../_storefront/store'
+import { Journey, Selection, Dining, Trade } from '../_storefront/journey'
+import { Checkout } from '../_training/checkout'
 import { Admin, Navigation } from '../admin'
 export default async function Page() {
   const v = await view()
@@ -20,7 +20,7 @@ export default async function Page() {
             '@context':'https://schema.org', '@type':'WebSite', name:'Shaukat Rice Traders', url:origin()+'/'
           }).replace(/</g,'\\u003c') }} />
         )}
-        {home && <Landing v={v} />}
+        {home && <Journey v={v} />}
         {home && <Selection/>}
         {(!home || !v.publicOnly) && <section className={owner ? 'paper desk' : 'paper'}>
           {!v.publicOnly && owner && <Navigation v={v} />}
@@ -34,7 +34,7 @@ export default async function Page() {
             <Store v={v} />
           )}
         </section>}
-        {home && <Guide v={v} />}
+        {home && <><Dining/><Trade/></>}
       </main>
       {shop && <Drawer v={v} />}
     </>

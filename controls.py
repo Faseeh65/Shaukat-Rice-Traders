@@ -12,7 +12,7 @@ class Budget:
 
     def admit(self,request):
         if request.method=="POST":
-            if request.path in ("/admin","/team"):
+            if request.path in ("/admin","/admin/password","/team"):
                 group,maximum="login",8
             elif request.endpoint=="enquiry":
                 group,maximum="enquiry",10

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Metadata } from 'next'
-import { view } from './model'
+import { view } from './load-view'
 import { origin, canIndex } from './public-site'
 import { Header, Footer } from './shell'
 import Enhance from './enhance'
@@ -34,6 +34,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export default async function Layout({ children }: { children: ReactNode }) {
   const v = await view()
+  if (v.publicOnly && v.path.startsWith('/admin/')) {
+    return <html lang="en"><body className="office-body">{children}</body></html>
+  }
   const owner = ['admin', 'workspace'].includes(v.mode)
   return (
     <html lang="en">

@@ -1,4 +1,4 @@
-export {}
+import { bindQuantityButtons } from './quantity'
 const root = document.documentElement
 const menu = document.querySelector<HTMLDetailsElement>('.mobile-menu')!
 const nav = document.querySelector<HTMLElement>('nav')!
@@ -15,7 +15,7 @@ document.addEventListener('keydown', (e) => {
   }
 })
 root.classList.add('js')
-const control = document.querySelector<HTMLButtonElement>('#reduce')!
+const control = document.querySelector<HTMLButtonElement>('#reduce')
 const system = matchMedia('(prefers-reduced-motion: reduce)')
 let reduce = true
 try {
@@ -63,11 +63,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) settle()
 })
 
-document.querySelectorAll<HTMLButtonElement>('[data-qty]').forEach((button) => {
-  button.hidden = false
-  const input = button.parentElement!.querySelector('input')!
-  button.onclick = () => (Number(button.dataset.qty) > 0 ? input.stepUp() : input.stepDown())
-})
+bindQuantityButtons(document)
 const zoom = document.querySelector<HTMLButtonElement>('.zoom')
 if (zoom && window.HTMLDialogElement) {
   zoom.hidden = false

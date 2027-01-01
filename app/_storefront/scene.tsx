@@ -14,7 +14,7 @@ export function Scene(){
       cleanup?.()
       cleanup=undefined
       if(!largeEnough.matches||!root.classList.contains('animate'))return
-      import('../web/film').then(({mount})=>{
+      import('../../web/browser/film').then(({mount})=>{
         if(n===version)cleanup=mount(canvas)
       }).catch(()=>{ /* The original chapter sequence remains in normal flow. */ })
     }

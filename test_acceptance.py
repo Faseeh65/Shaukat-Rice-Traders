@@ -286,10 +286,10 @@ class Acceptance(unittest.TestCase):
         self.assertEqual(store.db.execute("SELECT count(*) FROM journal").fetchone()[0],6)
 
     def test_T24_v5_upgrade_preserves_bills_and_rollback(self):
-        from pathlib import Path
+        from database.sqlite import SQL_DIR
         with closing(c.connect(":memory:")) as db:
             for filename in ("schema.sql","migration_002.sql","migration_003.sql","migration_004.sql","migration_005.sql"):
-                db.executescript(Path(__file__).with_name(filename).read_text(encoding="utf8"))
+                db.executescript((SQL_DIR / filename).read_text(encoding="utf8"))
             db.execute("INSERT INTO pool VALUES('P',10)")
             db.execute("INSERT INTO supplier VALUES('S','Supplier')")
             db.execute("INSERT INTO purchase VALUES('PO','S','P',10,10)")

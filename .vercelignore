@@ -1,5 +1,6 @@
 instance/
 .review/
+.backups/
 .next/
 node_modules/
 __pycache__/

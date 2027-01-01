@@ -13,7 +13,7 @@ export function proxy(req: NextRequest) {
   const dev=process.env.NODE_ENV==='development'?" 'unsafe-eval'":''
   const policy="default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'nonce-"+nonce+"'"+dev
   headers.set('Content-Security-Policy',policy)
-  const adminPost=req.method==='POST' && url.pathname==='/admin/action'
+  const adminPost=req.method==='POST' && ['/admin/action','/admin/office'].includes(url.pathname)
   const response=['GET','HEAD'].includes(req.method) || adminPost
     ? NextResponse.next({request:{headers}})
     : new NextResponse(null,{status:405,headers:{Allow:'GET, HEAD'}})

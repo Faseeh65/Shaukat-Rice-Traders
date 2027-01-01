@@ -1,16 +1,16 @@
-import { Icon } from './shell'
-import type { View } from './model'
-import { guides } from './public-site'
+import { Icon } from '../shell'
+import type { View } from '../model'
+import { guides } from '../public-site'
 import { Scene } from './scene'
 
-export const dishes=['handi','pulao','everyday','bowls']
+const dishes=['handi','pulao','everyday','bowls']
 const descriptions=['Biryani with saffron and crisp onions','Yakhni pulao in a brass karahi','Plain rice and tarka dal','Rice bowl with grilled chicken and herbs']
 export const dishLabel=(i:number)=>['Biryani','Pulao','Everyday meals','Rice bowls'][i]
 export function DishPhoto({index}:{index:number}){
   return <img loading="lazy" src={'/static/'+dishes[index]+'.webp'} alt={descriptions[index]} width="619" height="619"/>
 }
 export function Journey({v}:{v:Pick<View,'display'|'samples'>}){
-  const custom=v.display && (v.display.headline!=='Basmati,' || v.display.accent!=='at its finest.')
+  const custom=v.display?.headline && v.display.accent && (v.display.headline!=='Basmati,' || v.display.accent!=='at its finest.')
   return <section className="film" aria-label="A journey through a grain">
     <div className="film-stage">
       <section className="hero overture">

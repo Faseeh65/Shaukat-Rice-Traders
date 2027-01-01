@@ -1,17 +1,23 @@
 {
   "name": "shaukat-rice-storefront",
   "private": true,
+  "type": "module",
   "engines": {
     "node": ">=24.14.1"
   },
   "scripts": {
-    "start": "python app.py",
+    "start": "next start --hostname 127.0.0.1",
     "start:public": "next start --hostname 127.0.0.1",
     "dev:public": "next dev --hostname 127.0.0.1",
-    "dev": "python app.py --dev",
+    "dev": "next dev --hostname 127.0.0.1",
+    "start:training": "python app.py",
+    "dev:training": "python app.py --dev",
     "demo": "python fixture.py --samples",
     "check": "tsc --noEmit",
     "test": "node --test web/*.test.mts",
+    "test:concurrency": "node supabase/tests/concurrency.cjs",
+    "test:office": "node --wasm-num-compilation-tasks=1 --liftoff-only --no-wasm-tier-up supabase/tests/browser.cjs",
+    "test:db": "node --wasm-num-compilation-tasks=1 --liftoff-only --no-wasm-tier-up supabase/tests/fresh.cjs",
     "acceptance": "npm run check && npm test && python -m unittest -q && node browser_test.cjs && node checkout_test.cjs && node visual_test.cjs && node acceptance_browser.cjs",
     "build": "node build.mjs"
   },
@@ -25,6 +31,7 @@
   "dependencies": {
     "gsap": "3.13.0",
     "next": "16.5.3",
+    "pdf-lib": "1.17.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "three": "0.180.0"

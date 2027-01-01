@@ -1,9 +1,9 @@
 import { Fragment } from 'react'
 import type { View } from './model'
 import { Hidden } from './shell'
-import { Field, Form, Grid, Select } from './forms'
-import { Catalogue } from './catalogue'
-import { Accounts, Reports, Purchasing, Stock } from './operations'
+import { Field, Form, Grid, Select } from './_training/forms'
+import { Catalogue } from './_training/catalogue'
+import { Accounts, Reports, Purchasing, Stock } from './_training/operations'
 type Props = { v: View }
 
 function Customers({ v }: Props) {

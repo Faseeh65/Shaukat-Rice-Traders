@@ -1,6 +1,9 @@
 import { redirect } from 'next/navigation'
-import { ApiError, dashboard, sessionToken, type Pack } from '../session'
+import { sessionToken } from '../session'
+import { ApiError, dashboard, office, type Pack } from '../../../web/supabase/admin'
+import { OfficeApp } from './office'
 import '../owner.css'
+import './office.css'
 
 export const metadata={title:'Admin dashboard — Shaukat Rice Traders', robots:{index:false,follow:false}}
 const messages:Record<string,string>={
@@ -16,8 +19,8 @@ function PackForm({item}:{item?:Pack}) {
     <input type="hidden" name="previous" value={item?.stock??0}/>
     <label>SKU<input name="sku" required readOnly={!!item} pattern="[A-Za-z0-9_\-]{1,48}" placeholder="BAS-5KG" defaultValue={item?.sku}/></label>
     <label>Rice name<input name="name" required maxLength={100} defaultValue={item?.name}/></label>
-    <label>Pack size<input name="pack" required maxLength={40} placeholder="5 kg" defaultValue={item?.pack}/></label>
-    <label>Price (PKR)<input type="number" name="price" required min={1} max={100000000} defaultValue={item?.price}/></label>
+    <label>Pack size<input name="pack" required maxLength={40} placeholder="5 kg" defaultValue={item?.pack ?? undefined}/></label>
+    <label>Price (PKR)<input type="number" name="price" required min={1} max={100000000} defaultValue={item?.price ?? undefined}/></label>
     <label>Packs on hand<input type="number" name="stock" required min={item?.reserved??0} max={10000000} defaultValue={item?.stock??0}/></label>
     <label><input type="checkbox" name="published" defaultChecked={item?.published}/> Publish in shop</label>
     <button>Save pack</button>
@@ -27,15 +30,15 @@ function PackForm({item}:{item?:Pack}) {
 export default async function AdminDashboard({searchParams}:{searchParams:Promise<{notice?:string}>}) {
   const token=await sessionToken()
   if (!token) redirect('/admin')
-  const data=await dashboard(token).catch(error=>{
+  const state=await office(token).catch(error=>{
+    if(error instanceof ApiError && error.status===404) return null
     redirect(error instanceof ApiError && [401,403].includes(error.status) ? '/admin?notice=expired' : '/admin?notice=offline')
   })
   const {notice}=await searchParams
-  return <main className="rice-admin" id="main">
-    <div className="rice-heading">
-      <h1>Operations</h1>
-      <form method="post" action="/admin/action"><button name="action" value="logout">Sign out</button></form>
-    </div>
+  const data=(!state || state.rights.includes('owner')) ? await dashboard(token).catch(()=>{
+    redirect('/admin?notice=offline')
+  }) : null
+  const website=data && <>
     {notice && Object.hasOwn(messages,notice) && <p role="status" className="rice-note">{messages[notice]}</p>}
     <section>
       <h2>Products &amp; stock</h2>
@@ -49,8 +52,11 @@ export default async function AdminDashboard({searchParams}:{searchParams:Promis
     </section>
     <section>
       <h2>Orders ({data.total})</h2>
-      {data.orders.length ? data.orders.map(order=><p key={order.ref}>{order.ref} · {order.status} · {new Date(order.placed).toLocaleString('en-GB',{timeZone:'Asia/Karachi'})} PKT</p>) : <p>No orders yet. Online checkout is closed.</p>}
+      {data.orders.length ? data.orders.map(order=><p key={order.ref}>{order.ref} · {order.status} · {new Date(order.placed ?? 0).toLocaleString('en-GB',{timeZone:'Asia/Karachi'})} PKT</p>) : <p>No orders yet. Online checkout is closed.</p>}
     </section>
+  </>
+  const account=<>
+    {notice==='password'&&<p role="status">{messages.password}</p>}
     <section>
       <details open={notice==='password'}><summary>Change password</summary>
         <form method="post" action="/admin/action">
@@ -63,5 +69,19 @@ export default async function AdminDashboard({searchParams}:{searchParams:Promis
         </form>
       </details>
     </section>
+  </>
+  if(state) return <OfficeApp initial={state} website={website} account={account} notice={notice}/>
+  return <main className="rice-admin limited-office" id="main">
+    <div className="rice-heading">
+      <h1>Business workspace</h1>
+      <form method="post" action="/admin/action"><button name="action" value="logout">Sign out</button></form>
+    </div>
+    <section role="status">
+      <h2>ERP and CRM are unavailable</h2>
+      <p>The office database connection is missing. Sales, inventory, customers and finance are unavailable until the office migration is installed. Your website catalogue and account are still accessible.</p>
+      <a href="/admin/dashboard">Check connection again</a>
+    </section>
+    {website}
+    {account}
   </main>
 }

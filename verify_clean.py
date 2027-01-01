@@ -19,19 +19,22 @@ def main():
     # Keep parent node_modules and parent Next.js lockfiles outside the resolver's search path.
     with TemporaryDirectory(prefix="rice-acceptance-") as folder:
         target = Path(folder)
-        for name in ("app","web","public","demo_art"):
-            shutil.copytree(root/name,target/name)
-        for pattern in ("*.py","*.sql","*.mjs","proxy.ts","requirements.txt","package.json","package-lock.json","tsconfig.json"):
+        for name in ("app","web","public","demo_art","database"):
+            shutil.copytree(root/name,target/name,ignore=shutil.ignore_patterns("__pycache__"))
+        for pattern in ("*.py","*.mjs","proxy.ts","requirements.txt","package.json","package-lock.json","tsconfig.json"):
             for source in root.glob(pattern):
                 shutil.copy2(source,target/source.name)
         env=dict(os.environ, NEXT_TELEMETRY_DISABLED="1",PYTHONNOUSERSITE="1")
         env.pop("PYTHONPATH",None)
         def run(*args):
             subprocess.run(args,cwd=target,env=env,check=True)
-        run(sys.executable,"-m","venv","env")
+        # The host pip can install directly into this disposable interpreter.
+        # Avoid bootstrapping a second copy of pip with ensurepip.
+        run(sys.executable,"-m","venv","--without-pip","env")
         python = target / ("env/Scripts/python.exe" if os.name=="nt" else "env/bin/python")
-        run(python,"-m","pip","install","--no-index","--find-links",wheels,"-r","requirements.txt")
-        run(python,"-m","pip","check")
+        pip = (sys.executable, "-m", "pip", "--python", python)
+        run(*pip,"install","--no-index","--find-links",wheels,"-r","requirements.txt")
+        run(*pip,"check")
         run(npm,"ci","--offline","--ignore-scripts","--no-audit","--no-fund")
         run(npm,"run","build")
         run(npm,"run","check")

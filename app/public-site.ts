@@ -1,9 +1,9 @@
-import type { CataloguePack } from '../web/supabase'
+import type { CataloguePack } from '../web/supabase/catalogue'
 
 export type PublicView = ReturnType<typeof publicView>
 
 // The Vercel application has no access to the workstation's local training database.
-export const publicPages = new Map([
+const publicPages = new Map([
   ['/', ['home','Rice for home and trade','Explore rice for biryani, pulao and everyday meals with Shaukat Rice Traders. Retail and wholesale buyers pay the same price per pack.']],
   ['/shop', ['shop','Rice collection','Choose rice by dish, from biryani and pulao to simple weeknight bowls. Compare cooking notes for your next meal.']],
   ['/about', ['about','About Shaukat Rice Traders','We bring household and trade buyers together in a single rice collection. The same pack carries the same price whether you cook for two or for a restaurant.']],
@@ -39,7 +39,7 @@ export function publicView(url:string){
     Array.from(params.keys()).every(k=>path==='/shop' && ['q','dish'].includes(k) && params.getAll(k).length===1)
   const [mode,title,copy]=valid?page:['missing','Page not found','']
   // Only the display fields needed by the public components are populated.
-  return { publicOnly:true as const,mode,path,title,copy,count:0,demo:false as const,samples:false,display:null,
+  return { publicOnly:true as const,mode,path,title,copy,count:0,demo:false as const,samples:false,display:null as Record<string,string>|null,
     dishes:guides.map(g=>g[0]),q,dish,stock:'',page:1,more:false,offers:[],catalogue:[] as CataloguePack[],rows:[],areas:[],
     selected_area:'',message:'',indexable:!!valid && !query && indexPaths.includes(path) }
 }

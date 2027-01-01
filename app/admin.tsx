@@ -40,10 +40,7 @@ export function Admin({ v }: Props) {
         <h1>{v.title}</h1>
         {v.message && <p role="alert">{v.message}</p>}
         {v.path === '/admin' && (v.training ? (
-          <p>
-            Open <strong>Admin Login.cmd</strong> in the project folder. Use the latest training code
-            here within 15 minutes. Each code works once.
-          </p>
+          <p>Use your approved Supabase email and password. This workspace uses local training data.</p>
         ) : (
           <>
             <p>
@@ -51,9 +48,9 @@ export function Admin({ v }: Props) {
               It expires in 15 minutes.
             </p>
             <p>
-              Have a code from <strong>Admin Login.cmd</strong> or <strong>local_admin.py</strong>?{' '}
+              Have an owner account?{' '}
               <a className="training-link" href="http://127.0.0.1:5051/admin" rel="noreferrer">
-                Open training sign-in on port 5051
+                Open admin sign-in on port 5051
               </a>
             </p>
           </>
@@ -63,10 +60,17 @@ export function Admin({ v }: Props) {
         ) : (
           <form method="post" action={v.path}>
             <Hidden fields={{ csrf: v.csrf }} />
-            <label>
+            {v.training ? <>
+              <label>Email
+                <input type="email" name="email" autoComplete="username" required maxLength={320} />
+              </label>
+              <label>Password
+                <input type="password" name="password" autoComplete="current-password" required />
+              </label>
+            </> : <label>
               Single-use code
               <input name="code" type="password" autoComplete="one-time-code" required />
-            </label>
+            </label>}
             <button>Sign in</button>
           </form>
         )}
@@ -121,6 +125,20 @@ function Dashboard({ v }: Props) {
   ]
   return (
     <>
+      {v.training && <>
+        {v.message && <p role="alert">{v.message}</p>}
+        <details className="owner-password">
+          <summary>Change password</summary>
+          <form method="post" action="/admin/password">
+            <Hidden fields={{ csrf: v.csrf }} />
+            <label>Email<input type="email" name="email" autoComplete="username" required /></label>
+            <label>Current password<input type="password" name="current" autoComplete="current-password" required /></label>
+            <label>New password (12+ characters)<input type="password" name="password" autoComplete="new-password" minLength={12} required /></label>
+            <label>Repeat new password<input type="password" name="confirm" autoComplete="new-password" minLength={12} required /></label>
+            <button>Save password and sign out</button>
+          </form>
+        </details>
+      </>}
       <div className="overview">
         {cards.map(([url, label, key]) => (
           <a key={key} href={'/admin/' + url}>

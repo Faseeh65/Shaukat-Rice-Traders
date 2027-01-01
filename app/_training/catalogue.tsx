@@ -1,6 +1,6 @@
 import { Fragment } from 'react'
-import type { Row, View } from './model'
-import { Hidden } from './shell'
+import type { Row, View } from '../model'
+import { Hidden } from '../shell'
 import { Field, Form, Pools, Select } from './forms'
 
 function Profile({ v, item }: { v: View; item: Row }) {

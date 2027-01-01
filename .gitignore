@@ -4,6 +4,7 @@
 instance/
 *.sqlite*
 .review/
+.backups/
 
 # Next.js and TypeScript
 node_modules/

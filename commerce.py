@@ -1,14 +1,17 @@
 """Isolated single-currency checkout. All amounts are integer test units."""
 import json
 import secrets
-import sqlite3
 import time
-from pathlib import Path
-from contextlib import contextmanager, nullcontext
+from contextlib import nullcontext
 
-
-class Conflict(Exception):
-    pass
+# Preserve the original commerce API for Flask, fixtures and recovery tools.
+from database.sqlite import (
+    Conflict as Conflict,
+    connect as connect,
+    initialize as initialize,
+    migrate as migrate,
+    transaction as transaction,
+)
 
 
 SUPERSEDED = -1  # Expiry is otherwise a nonnegative Unix timestamp.
@@ -19,69 +22,6 @@ class ReviewConflict(Conflict):
     def __init__(self, message, previous):
         super().__init__(message)
         self.previous = previous
-
-
-def connect(path):
-    db = sqlite3.connect(path, isolation_level=None)
-    db.row_factory = sqlite3.Row
-    db.execute("PRAGMA foreign_keys=ON")
-    return db
-
-
-def initialize(db):
-    if db.execute("PRAGMA user_version").fetchone()[0]:
-        raise Conflict("Expected a new test database.")
-    with db:
-        db.executescript("BEGIN;" + Path(__file__).with_name("schema.sql").read_text())
-        for table in ("orders", "event", "allocation", "journal", "activity", "history"):
-            for op in ("UPDATE", "DELETE"):
-                db.execute(f"""CREATE TRIGGER protect_{table}_{op} BEFORE {op} ON {table}
-                    BEGIN SELECT RAISE(ABORT,'immutable'); END""")
-    migrate(db)
-
-
-def migrate(db):
-    version = db.execute("PRAGMA user_version").fetchone()[0]
-    if version == 6:
-        return
-    if version == 5:
-        with db:
-            db.executescript("BEGIN IMMEDIATE;" + Path(__file__).with_name("migration_006.sql").read_text())
-            for table in ("invoice","application","correction","credit_receipt"):
-                for op in ("UPDATE","DELETE"):
-                    db.execute(f"""CREATE TRIGGER protect6_{table}_{op} BEFORE {op} ON {table}
-                        BEGIN SELECT RAISE(ABORT,'immutable'); END""")
-        return
-    if version == 4:
-        with db:
-            db.executescript('BEGIN IMMEDIATE;' + Path(__file__).with_name('migration_005.sql').read_text())
-        return migrate(db)
-    if version == 3:
-        with db:
-            db.executescript('BEGIN IMMEDIATE;' + Path(__file__).with_name('migration_004.sql').read_text())
-        return migrate(db)
-    if version == 2:
-        with db:
-            db.executescript('BEGIN IMMEDIATE;' + Path(__file__).with_name('migration_003.sql').read_text())
-        return migrate(db)
-    if version != 1:
-        raise Conflict("Expected a version 1 fixture.")
-    with db:
-        db.executescript("BEGIN IMMEDIATE;" + Path(__file__).with_name("migration_002.sql").read_text())
-        for table in ("supplier", "purchase", "delivery_note", "invoice", "application",
-                      "movement", "settlement", "followup", "period_close","price_preview"):
-            for operation in ("UPDATE", "DELETE"):
-                db.execute(f"""CREATE TRIGGER protect_{table}_{operation} BEFORE {operation} ON {table}
-                    BEGIN SELECT RAISE(ABORT,'immutable'); END""")
-
-    migrate(db)
-
-
-@contextmanager
-def transaction(db):
-    db.execute("BEGIN IMMEDIATE")
-    with db:
-        yield
 
 
 def token():

@@ -1,13 +1,12 @@
-import type { View, Offer } from './model'
-import { Journey, Dining, Trade, DishPhoto, dishLabel } from './journey'
-import { guides } from './public-site'
-import { Grain, Hidden, Icon } from './shell'
-type Props = { v: View | import('./public-site').PublicView }
+import type { View, Offer } from '../model'
+import { DishPhoto, dishLabel } from './journey'
+import { guides } from '../public-site'
+import { Grain, Hidden, Icon } from '../shell'
+type Props = { v: View | import('../public-site').PublicView }
 const detail = (p: Offer) => '/rice/' + encodeURIComponent(p.product)
 const dishUrl = (name: string) => '/shop?dish=' + encodeURIComponent(name)
 const amount = (v: View, p: Offer) => v.currency + ' ' + p.price.toLocaleString('en-US')
 
-export function Landing({v}:Props){return <Journey v={v}/>}
 function Dishes({ v }: Props) {
   return (
     <>
@@ -20,9 +19,6 @@ function Dishes({ v }: Props) {
       ))}
     </>
   )
-}
-export function Guide({v}:Props){
-  return <><Dining/><Trade/></>
 }
 export function Drawer({ v }: Props) {
   return (

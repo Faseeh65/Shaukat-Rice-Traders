@@ -126,6 +126,10 @@ dialog::backdrop{background:#051c17da}
 .login-box .training-link{text-decoration:underline;text-underline-offset:3px;font-weight:600}
 .login-box input[name],.login-box label,.login-box button{width:100%}
 .login-box form{padding:0;margin-bottom:0;border:0}
+.owner-password{margin:0 0 24px}
+.owner-password summary{cursor:pointer;color:var(--ink);font-weight:600}
+.owner-password form{display:grid;gap:14px;max-width:460px}
+.owner-password input[name]{width:100%}
 footer{padding-block:50px 20px}
 footer span{font:.82rem Trade;color:#e9e5d9}
 #reduce{position:static;flex-shrink:0}

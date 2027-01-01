@@ -1,5 +1,5 @@
-import type { View } from './model'
-import { Hidden, Icon } from './shell'
+import type { View } from '../model'
+import { Hidden, Icon } from '../shell'
 import { Place } from './place'
 type Props = { v: View }
 function Cart({ v }: Props) {
