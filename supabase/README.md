@@ -4,6 +4,12 @@ The target is [zxneqfnbwnoidciiybqw](https://supabase.com/dashboard/project/zxne
 
 Migrations `20261230175521_rice_v6`, `20261230180132_rice_admin_auth`, `20261230181309_rice_dashboard`, `20261231080120_rice_office` and `20270101070344_rice_training_archive` have been applied through Supabase MCP. Do not paste the SQL again.
 
+## Pending storefront upgrade
+
+`20270101120000_rice_web.sql` is a new, unapplied migration. Rehearse it in an isolated database. It adds RLS-protected website settings, nullable order and enquiry snapshots and a session-checked owner wrapper around the office RPC. The public projection includes approved fields and metadata for published products. Direct guest writes require a private server connection. Existing owners and roles are preserved. Database sandbox mode defaults to false. Never enable it in a hosted database.
+
+The existing publishable key remains the only key for public reads and owner sign-in. Leave `RICE_INBOX_KEY` unset on the hosted site pending a server-side credential and privacy review. Never put it in a public variable. Both enquiry forms require this separate private connection and an explicit owner setting. See [the local simulation and launch checklist](../docs/storefront.md).
+
 ## Hosted admin
 
 Use /admin with the approved Supabase email and password. If only Operations, Products & stock and Orders appear, check both the deployment version and the installed migration list. The full workspace requires the matching Next.js release and the office migration. A new login alone cannot install either one. Sign out when done. Access expires after 15 minutes and the database rechecks the session and permissions on each operation.

@@ -19,6 +19,7 @@ import {
   type Party,
   type Cart,
 } from '../../../web/office/books'
+import {ShopManager} from './shop-manager'
 import { Brand, Icon, Modal, Table, type SymbolName, type Command } from './controls'
 import { EditorForm, type Editor } from './editor'
 import { WorkspaceLinks, WorkspaceSettings } from './setup'
@@ -149,7 +150,7 @@ function groups(data: Office) {
       ],
     ])
   }
-  if (can('owner')) g.push(['Website', 'web', ['Storefront orders', 'Product catalogue', 'Shop settings']])
+  if (can('owner')) g.push(['Website', 'web', ['Storefront orders', 'Product catalogue', 'Shop settings','Contact & policies','Enquiry inbox','Pack guidance']])
   g.push([
     'Administration',
     'settings',
@@ -341,7 +342,7 @@ export function OfficeApp({
       const { ref } = await officeRequest({ ...command, request: request.current.key })
       const next: Office = await officeRequest(null)
       setData(next)
-      if (command.kind === 'ShopSettings' || command.kind === 'Procedures') markSettings((n) => n + 1)
+      if (command.kind === 'ShopSettings' || command.kind === 'Procedures' || command.kind === 'WebSettings' || command.kind === 'WebProduct') markSettings((n) => n + 1)
       edit(undefined)
       select(undefined)
       tell(
@@ -447,6 +448,8 @@ export function OfficeApp({
     )
   }
   function content() {
+    if (['Contact & policies','Enquiry inbox','Pack guidance'].includes(screen))
+      return <ShopManager key={screen+savedSettings} screen={screen} data={data} save={save} busy={busy}/>
     if (screen === 'Shop settings' || screen === 'SOPs')
       return (
         <WorkspaceSettings
@@ -500,6 +503,7 @@ export function OfficeApp({
               />
             </>
           )}
+          {screen==='Storefront orders'&&<ShopManager screen={screen} data={data} save={save} busy={busy}/>}
           <div className={screen === 'Storefront orders' ? 'website orders-only' : 'website products-only'}>
             {website}
           </div>

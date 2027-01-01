@@ -35,7 +35,7 @@ function applyPreference() {
     control.hidden = false
     control.setAttribute('aria-pressed', String(reduce || system.matches))
     control.disabled = system.matches
-    control.querySelector('span')!.textContent = system.matches ? 'Motion reduced by system' : 'Reduce motion'
+    control.querySelector('span')!.textContent = system.matches ? 'Motion reduced by system' : 'Reduce motion · '+(reduce?'On':'Off')
   }
 }
 if (control)
@@ -101,3 +101,7 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches){
     el.onpointerleave=()=>{el.style.translate=''}
   })
 }
+if(location.hash==='#search')document.getElementById('search')?.focus()
+const summary=menu.querySelector('summary')!
+summary.setAttribute('aria-expanded',String(menu.open))
+menu.addEventListener('toggle',()=>summary.setAttribute('aria-expanded',String(menu.open)))

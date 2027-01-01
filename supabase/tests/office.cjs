@@ -169,6 +169,9 @@ module.exports = async function verifyOffice(db, uid) {
   await assert.rejects(post('Procedures', { revision: 1, profile: {} }), { code: '42501' })
   await assert.rejects(post('ShopSettings', { revision: 1, profile: {} }), { code: '42501' })
   await assert.rejects(post('Listing', { sku: 'R25', revision: 3, listed: true }), { code: '42501' })
+  await assert.rejects(post('WebSettings', {revision:0,profile:{}}),{code:'42501'})
+  await assert.rejects(post('WebProduct', {revision:0,sku:'R25',profile:{}}),{code:'42501'})
+  for(const key of ['web','purchases','inbox'])assert.equal((await call())[key],undefined)
   assert.equal((await call()).entries.length, 0)
   await db.exec('reset role;update rice.admin_user set enabled=true;set role authenticated')
 }

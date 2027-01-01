@@ -4,8 +4,8 @@ const assert=require('node:assert/strict')
 const path=require('node:path')
 process.env.TEMP=process.env.TMP=path.resolve('.review')
 const base=process.argv.includes('--candidate')?'http://127.0.0.1:5317':'http://127.0.0.1:5320'
-const pages=['/','/shop','/about','/wholesale','/contact','/delivery','/policies','/cart']
-const indexed=pages.slice(0,4)
+const pages=['/','/shop','/about','/wholesale','/contact','/delivery','/policies','/returns','/privacy','/terms','/faq','/sitemap','/cart','/checkout','/confirmation']
+const indexed=pages.slice(0,-3)
 const site='https://rice.test'
 const active=process.argv.includes('--candidate')
 const bad=[]
@@ -73,6 +73,12 @@ async function main(){
     return [...dom.querySelectorAll('loc')].map(n=>n.textContent)
   },xml)
   assert.deepEqual(urls,active?indexed.map(x=>site+x):[])
+  await page.goto(base+'/checkout')
+  for(const mode of ['order','enquiry']){
+    const blocked=await page.request.post(base+'/guest',{headers:{Origin:base},data:{mode,attempt:crypto.randomUUID()}})
+    assert.equal(blocked.status(),403)
+    assert.equal((await blocked.json()).error,'closed')
+  }
   const login=await page.goto(base+'/admin')
   assert.equal(login.status(),200)
   assert.equal(await page.locator('form[action="/admin/action"] input[name="password"]').count(),1)
@@ -111,9 +117,19 @@ async function main(){
   await page.evaluate(()=>scrollTo(0,0))
   await page.waitForFunction(()=>!document.querySelector('.opening').inert)
   await page.locator('[data-finder]').click()
-  await page.locator('.drawer [data-dish]').first().click()
-  await page.locator('.drawer .plate-card').waitFor({timeout:7000})
+  await page.locator('.finder-panel').getByRole('button',{name:'Biryani'}).click()
+  await page.locator('.finder-panel a[href="/shop?dish=Biryani"]').waitFor({timeout:7000})
   await page.keyboard.press('Escape')
+  await page.locator('footer a[href="#top"]').click()
+  await page.waitForFunction(()=>scrollY<3)
+  await page.locator('.skip').focus()
+  await page.keyboard.press('Enter')
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'main')
+  await page.locator('#reduce').click()
+  const preference=await page.locator('#reduce').getAttribute('aria-pressed')
+  await page.reload()
+  await page.waitForSelector('html.js')
+  assert.equal(await page.locator('#reduce').getAttribute('aria-pressed'),preference)
   await page.locator('#menu').click()
   await page.locator('nav a[href="/shop"]').click()
   await page.waitForURL(base+'/shop')

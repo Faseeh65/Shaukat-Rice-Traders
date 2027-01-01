@@ -9,7 +9,7 @@ export const dishLabel=(i:number)=>['Biryani','Pulao','Everyday meals','Rice bow
 export function DishPhoto({index}:{index:number}){
   return <img loading="lazy" src={'/static/'+dishes[index]+'.webp'} alt={descriptions[index]} width="619" height="619"/>
 }
-export function Journey({v}:{v:Pick<View,'display'|'samples'>}){
+export function Journey({v,featured,inbox=false}:{v:Pick<View,'display'|'samples'>&{publicOnly?:boolean,demo?:boolean},featured?:React.ReactNode,inbox?:boolean}){
   const custom=v.display?.headline && v.display.accent && (v.display.headline!=='Basmati,' || v.display.accent!=='at its finest.')
   return <section className="film" aria-label="A journey through a grain">
     <div className="film-stage">
@@ -29,7 +29,8 @@ export function Journey({v}:{v:Pick<View,'display'|'samples'>}){
           </h1>
           <p>{v.display?.intro || 'Rice for home kitchens and wholesale buyers, at one shared price.'}</p>
           <div className="actions">
-            <a href="/shop" className="button">Explore our rice <Icon/></a>
+            {v.publicOnly?<><a className="button" href={v.demo||featured?'/shop':'/#guide'}>{v.demo?'Shop rice':featured?'Browse rice':'Explore rice guide'} <Icon/></a>
+            <a href={inbox?'/wholesale':'/contact'}>{inbox?'Wholesale enquiry':'Contact options'}</a></>:<a href="/shop" className="button">Explore our rice <Icon/></a>}
             <a href="#guide" className="finder" data-finder="">Find your rice <Icon name="diagonal"/></a>
           </div>
         </div>
@@ -38,6 +39,7 @@ export function Journey({v}:{v:Pick<View,'display'|'samples'>}){
           <a href="/wholesale">Wholesale enquiries <Icon name="diagonal"/></a>
         </div>
       </section>
+      {featured}
       <section className="field chapter" id="origin">
         <picture><source media="(max-width:740px)" srcSet="/static/field-compact.webp"/>
           <img src="/static/field.webp" alt="Golden panicles of rice at sunset" width="1881" height="836" loading="lazy"/></picture>
@@ -49,7 +51,7 @@ export function Journey({v}:{v:Pick<View,'display'|'samples'>}){
           <h2>A handful<br/>of <em>rice.</em></h2><p>Threshing frees the grain from the stalk. Milling reveals the delicate kernel inside.</p></div>
         <img className="harvest-still" src="/static/rice.webp" width="720" height="720" loading="lazy" alt="Long grains of white rice in a wooden bowl"/>
       </section>
-      <Scene/>
+      {!featured&&<Scene/>}
       <div className="reel" aria-hidden="true"><span>01</span><i/><span>05</span></div>
     </div>
   </section>

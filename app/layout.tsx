@@ -55,12 +55,14 @@ export default async function Layout({ children }: { children: ReactNode }) {
           'atelier',
           'checkout',
           'journey',
+          ...(v.publicOnly?['market']:[]),
         ].map((name) => (
           <link key={name} rel="stylesheet" href={'/static/' + name + '.css'} />
         ))}
       </head>
-      <body id="top" className={'page-' + v.mode + (owner ? ' owner' : '')}>
+      <body id="top" className={(v.publicOnly?'market ':'')+'page-' + v.mode + (owner ? ' owner' : '')}>
         <Header v={v} />
+        {v.publicOnly&&!v.demo&&['shop','detail','checkout','cart'].includes(v.mode)&&<div className="closed-band">Online ordering is closed. <a href="/contact">Contact options</a></div>}
         {children}
         <Footer v={v} />
         <Enhance />

@@ -2,6 +2,12 @@
 
 Open **Admin Login.cmd** to sign in at the [live office](https://shaukat-rice-traders245.vercel.app/admin). The default development and production commands run the Next.js application with Supabase PostgreSQL. The Python/SQLite environment is reserved for explicit training and tests.
 
+## Test the storefront and admin together
+
+For a local test purchase use the [isolated store setup, walkthrough and evidence](docs/storefront.md). The Next.js guest checkout is restricted to the loopback simulator. It uses the PostgreSQL migrations and never contacts customers. The regular server keeps ordering closed.
+
+Owners can manage Website → Shop settings, Product catalogue, Pack guidance and Contact & policies. Website → Storefront orders and Enquiry inbox show incoming records. The last four enhancements require the pending web migration documented in [Supabase setup](supabase/README.md). No new production migration or deployment is part of this change.
+
 ## Start locally
 
 Use Node.js 24.14.1 or later and npm. From the repository root in PowerShell run the following commands.
