@@ -484,6 +484,74 @@ html:has(.market .panel[open]) {
 .market .pack-notes {
   margin-top: 1.25rem;
 }
+
+.market .pack-grid .pack-card > a:first-child {
+  display: block;
+  overflow: hidden;
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.market .pack-grid .pack-card > a:first-child :is(img, .no-photo) {
+  margin-bottom: 0;
+}
+
+/* The product-first layout keeps the grain in the title and scrolls normally.
+   Leave the original pinned story in charge when its scene is running. */
+@media (prefers-reduced-motion: no-preference) {
+  .animate .market .film:not(.running):has(.featured) .kernel img {
+    animation: grain-settle 1.55s cubic-bezier(.22,.75,.28,1) both;
+  }
+  .animate .market .film:has(.featured) .opening h1 b {
+    animation: resolve .64s var(--spring) backwards;
+  }
+  .animate .market .film:has(.featured) .last-line b {
+    animation-delay: 90ms;
+  }
+  .animate .market .panel[open] {
+    animation: resolve .25s var(--spring);
+  }
+  .animate .market .pack-grid .pack-card > a:first-child img {
+    transition: transform .48s var(--spring);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .animate .market .pack-grid .pack-card:is(:hover, :focus-within) > a:first-child img {
+      transform: scale(1.035);
+    }
+    .animate .market .film:has(.featured) .kernel {
+      transition: transform .6s var(--spring);
+    }
+    .animate .market .film:has(.featured) .opening h1:hover .kernel {
+      transform: translateY(-3px) rotate(4deg);
+    }
+  }
+  @supports (animation-timeline: view()) {
+    /* Clip artwork without creating a separate scroll container for view(). */
+    .market .film:has(.featured) .chapter {
+      overflow: clip;
+    }
+    .animate .market .film:has(.featured) .chapter .narration,
+    .animate .market .selection figure,
+    .animate .market .pack-grid .pack-card > a:first-child {
+      animation: resolve linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+    .animate .market .film:has(.featured) .chapter :is(picture img, .harvest-still) {
+      animation: harvest-focus linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 65%;
+    }
+  }
+}
+@keyframes grain-settle {
+  from { transform: translateY(7px) rotate(-12deg) scale(.95); }
+  65% { transform: translateY(-2px) rotate(2deg); }
+  to { transform: none; }
+}
+@keyframes harvest-focus {
+  from { transform: scale(1.045); }
+  to { transform: none; }
+}
 .market .product-detail :is(input, select, a) {
   scroll-margin-top: 78px;
 }
