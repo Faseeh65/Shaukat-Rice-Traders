@@ -3,7 +3,7 @@ BEGIN;
 SET LOCAL search_path = rice, pg_catalog;
 DO $$
 BEGIN
-  IF (SELECT count(*) FROM pg_class WHERE relnamespace='rice'::regnamespace AND relkind='r' AND relrowsecurity) <> 50 THEN
+  IF (SELECT count(*) FROM pg_class WHERE relnamespace='rice'::regnamespace AND relkind='r' AND relrowsecurity) <> 51 THEN
     RAISE EXCEPTION 'Missing tables or RLS';
   END IF;
   IF (SELECT count(*) FROM pg_class WHERE relnamespace='rice_archive'::regnamespace AND relkind='r' AND relrowsecurity) <> 2
@@ -24,6 +24,9 @@ INSERT INTO offer(sku,name,pack,pool,units,price,published,archived) VALUES
 SET LOCAL ROLE anon;
 DO $$
 BEGIN
+  IF has_function_privilege('anon','public.rice_guest(jsonb)','execute')
+     OR has_function_privilege('authenticated','public.rice_guest(jsonb)','execute')
+     OR (public.rice_site()->>'sandbox')::boolean THEN RAISE EXCEPTION 'Unsafe guest access'; END IF;
   IF (SELECT count(*) FROM public.rice_catalogue()) <> 1 OR
      NOT EXISTS (SELECT FROM public.rice_catalogue() WHERE sku='shown' AND available) THEN
     RAISE EXCEPTION 'Catalogue filtering failed';

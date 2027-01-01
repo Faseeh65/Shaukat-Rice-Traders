@@ -94,6 +94,9 @@ export type Cart = {
   payments: Payment[]
 }
 export type Office = {
+  web?: {revision:number;info:Record<string,string>;products:Record<string,Record<string,string>>;sandbox:boolean}
+  inbox?: {id:string;created:number;message:Record<string,string>}[]
+  purchases?:import('../shop').Receipt[]
   uid: string
   rights: string[]
   config: {

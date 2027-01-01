@@ -364,7 +364,7 @@ export function Store({ v }: Props) {
         <h1>{v.mode==='wholesale'?<>Rice for <em>trade.</em></>:v.title}</h1>
         {v.mode==='wholesale' && <div className="b2b"><p>Restaurants, retailers and caterers pay the same price per pack as household buyers.</p>
           <details><summary>Prepare your enquiry</summary><p>List the dishes you serve, your preferred pack size, how much rice you need and your delivery area. Include a preferred date for repeat orders.</p></details></div>}
-        {v.demo && ['wholesale', 'contact'].includes(v.mode) ? (
+        {!v.publicOnly && v.demo && ['wholesale', 'contact'].includes(v.mode) ? (
           <>
             <p>
               {v.mode === 'wholesale'
@@ -403,7 +403,7 @@ export function Store({ v }: Props) {
             </form>
             <small>Demo only. Messages stay on this computer.</small>
           </>
-        ) : v.demo && v.mode === 'delivery' ? (
+        ) : !v.publicOnly && v.demo && v.mode === 'delivery' ? (
           <>
             <p>Cash on delivery · Sample service areas</p>
             {v.areas.length

@@ -1,15 +1,46 @@
 import { headers } from 'next/headers'
 import { cache } from 'react'
 import { publicView, type PublicView } from './public-site'
-import { readCatalogue, readShopCopy } from '../web/supabase/catalogue'
+import { catalogueResult, readShopCopy } from '../web/supabase/catalogue'
+import { site } from '../web/supabase/site'
 import type { View } from './model'
 
 export const view = cache(async (): Promise<View | PublicView> => {
   const h = await headers()
   if (process.env.VERCEL || !process.env.RICE_VIEW_URL) {
     const page = publicView(h.get('x-store-path') ?? '/missing')
-    if (page.mode === 'shop') page.catalogue = await readCatalogue()
-    if (['home','about','policies'].includes(page.mode)) page.display=await readShopCopy()
+    if (page.path.startsWith('/admin')) return page
+    const [settings, rows, copy] = await Promise.all([
+      site(h.get('host')),
+      ['home', 'shop', 'detail', 'sitemap', 'wholesale', 'cart', 'checkout'].includes(page.mode)
+        ? catalogueResult()
+        : [],
+      ['home', 'about', 'policies'].includes(page.mode) ? readShopCopy() : null,
+    ])
+    page.display = copy
+    page.site = settings
+    page.demo = settings.sandbox
+    page.failed = rows === null
+    page.catalogue = (rows || []).map((p) => {
+      const meta = settings.products[p.sku]
+      return {
+        ...p,
+        dish: meta?.dish || p.dish,
+        description: meta?.description || p.description,
+        group: meta?.group,
+      }
+    })
+    if (page.sku) {
+      const pack = page.catalogue.find((p) => p.sku === page.sku)
+      if (!pack) {
+        page.mode = page.failed ? 'unavailable' : 'missing'
+        page.title = page.failed ? 'Collection unavailable' : 'Page not found'
+        page.indexable = false
+      } else {
+        page.title = pack.name + ' · ' + pack.pack
+        page.copy = pack.description || pack.name + ' · ' + pack.pack + ' · PKR ' + pack.price
+      }
+    }
     return page
   }
   const id = h.get('x-view')

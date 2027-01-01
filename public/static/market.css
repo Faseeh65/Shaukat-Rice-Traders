@@ -1,0 +1,570 @@
+/* Shared public catalogue and guest checkout. */
+.market .shop-now {
+  display: none;
+}
+.market :focus-visible {
+  outline: 3px solid #a77317;
+  outline-offset: 3px;
+}
+.market header :focus-visible,
+.market .footprint :focus-visible {
+  outline-color: #ffdf95;
+}
+.market .closed-band {
+  text-align: center;
+  background: #e7dfcc;
+  padding: 12px 5%;
+  font-size: 0.95rem;
+}
+.market .opening .actions {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 24px;
+}
+.market .opening .actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.market .opening .finder {
+  font-size: 0.95rem;
+}
+.market-page,
+.market .panel {
+  background: var(--paper);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.market-page {
+  padding: clamp(36px, 5vw, 86px) max(var(--pad), calc((100vw - 1460px) / 2));
+  min-height: 55vh;
+}
+.market .market-page h1,
+.market .market-page h2,
+.market .market-page h3,
+.market .panel :is(h2, h3) {
+  font: 400 clamp(3.6rem, 7vw, 7.5rem)/1.04 var(--serif);
+  letter-spacing: -0.035em;
+  margin: 0.18em 0 0.46em;
+}
+.market .market-page h2,
+.market .panel h2 {
+  font-size: clamp(2.25rem, 4vw, 4rem);
+}
+.market .market-page h3,
+.market .panel h3,
+.market .market-page .sheet h2 {
+  font-size: clamp(2rem, 2.65vw, 3rem);
+}
+.market-page p,
+.market .panel p {
+  margin: 0.55rem 0 1.1rem;
+  max-width: 68ch;
+  white-space: pre-line;
+}
+.market .reading p a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-right: 16px;
+}
+.market-page .spread,
+.market .product-detail {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(24px, 6vw, 112px);
+  align-items: start;
+}
+.market-page .spread > *,
+.market-page .pack-grid > *,
+.market-page .product-detail > * {
+  min-width: 0;
+}
+.market-page .spread > img {
+  width: 100%;
+  height: auto;
+}
+.market-page .sheet,
+.market .panel {
+  padding: clamp(18px, 3vw, 42px);
+  background: var(--milk);
+  border: 1px solid #d8d1bd;
+  border-radius: 12px;
+}
+.market-page .sheet:first-child {
+  margin-bottom: 16px;
+}
+.market-page form,
+.market .panel form {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.market-page form.sheet {
+  padding: clamp(18px, 3vw, 42px);
+  border: 1px solid #d8d1bd;
+}
+.market-page label,
+.market .panel label {
+  display: grid;
+  gap: 6px;
+  line-height: 1.45;
+  font-weight: 550;
+  margin: 0 0 16px;
+  min-width: 0;
+}
+.market-page :is(input, textarea, select),
+.market .panel select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  background: #fffdf7;
+  border: 1px solid #858668;
+  border-radius: 4px;
+  font:
+    400 1rem/1.5 Trade,
+    Arial,
+    sans-serif;
+  color: var(--ink);
+  padding: 11px 12px;
+  min-height: 48px;
+}
+.market-page input[hidden] {
+  display: none;
+}
+.market .find-rice {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+  max-width: 680px;
+  margin-bottom: 20px;
+}
+.market .find-rice label {
+  flex: 1;
+  margin: 0;
+}
+.market-page :is(.button, button),
+.market .panel button {
+  min-height: 46px;
+  padding: 10px 20px;
+  max-width: 100%;
+  text-align: center;
+  line-height: 1.4;
+}
+.market-page button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.market .cluster {
+  display: flex;
+  align-items: center;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+}
+.market .cluster a,
+.market .pack-grid > div a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.market .cluster button,
+.market .filters a {
+  background: none;
+  border-radius: 3px;
+  border: 1px solid #8e9886;
+  color: var(--pine);
+  padding: 8px 13px;
+  min-width: 44px;
+  font-size: 0.96rem;
+  text-decoration: none;
+}
+.market .cluster [aria-pressed='true'],
+.market .filters [aria-current],
+.market .cluster button:hover,
+.market .filters a:hover {
+  background: var(--pine);
+  color: var(--milk);
+}
+.market .pack-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+  gap: 32px 22px;
+  margin: 24px 0 48px;
+}
+.market .pack-grid .pack-card {
+  max-width: 450px;
+}
+.market .pack-card img,
+.market .no-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.35;
+  object-fit: cover;
+  background: #e8e2d4;
+  border-radius: 6px;
+  margin: 0 0 16px;
+}
+.market .pack-card small {
+  color: #54472b;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+}
+.market .pack-card h3 a {
+  text-decoration: none;
+}
+.market .pack-card h3 a:hover {
+  text-decoration: underline;
+}
+.market .pack-card .button {
+  width: 100%;
+}
+.market .product-detail {
+  margin: 30px 0;
+}
+.market .product-detail img {
+  aspect-ratio: 1;
+}
+.market .product-detail h1 {
+  font-size: clamp(3rem, 5vw, 6rem);
+}
+.market .notes details {
+  padding-block: 14px;
+  border-top: 1px solid #d3cbb5;
+  display: flow-root;
+}
+.market .notes summary {
+  font-size: 1.1rem;
+  min-height: 44px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+.market .notes img {
+  float: left;
+  width: min(160px, 36%);
+  height: auto;
+  margin: 10px 20px 6px 0;
+}
+.market .panel {
+  width: min(92vw, 540px);
+  max-height: 88dvh;
+  overscroll-behavior: contain;
+  margin: auto;
+}
+.market .panel::backdrop {
+  background: #021a13ad;
+}
+html:has(.market .panel[open]) {
+  overflow: hidden;
+}
+.market .panel .pack-card {
+  margin-top: 16px;
+}
+.market .panel .pack-card img {
+  height: 140px;
+}
+.market .cart-line {
+  display: flex;
+  padding-bottom: 20px;
+  margin-bottom: 16px;
+  gap: 16px;
+  border-bottom: 1px solid #d8d1bd;
+}
+.market .cart-line img {
+  border-radius: 50%;
+}
+.market .totals p {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.market .totals p:last-child {
+  padding-block: 16px;
+  border-top: 1px solid #d8d1bd;
+  font-size: 1.15rem;
+}
+.market [role='alert'] {
+  color: #902d1b;
+}
+.market .footprint {
+  background: var(--ink);
+  display: block;
+  color: var(--milk);
+  padding: 44px var(--pad) 22px;
+  overflow-wrap: anywhere;
+}
+.market .foot-grid {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr 1fr 1fr;
+  gap: 24px;
+  padding-bottom: 28px;
+}
+.market .foot-grid > div {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  min-width: 0;
+}
+.market .foot-grid h2 {
+  font:
+    500 1rem Trade,
+    sans-serif;
+  color: #e6c685;
+  margin: 12px 0;
+}
+.market .foot-grid p {
+  max-width: 29ch;
+  line-height: 1.55;
+}
+.market .footprint a {
+  max-width: 100%;
+  text-decoration: none;
+}
+.market .footprint a:hover {
+  text-decoration: underline;
+}
+.market .foot-base {
+  display: flex;
+  align-items: center;
+  gap: 4px 22px;
+  flex-wrap: wrap;
+  border-top: 1px solid #ffffff35;
+  padding-top: 16px;
+}
+.market .foot-base small {
+  margin-right: auto;
+}
+.market .foot-base button {
+  padding: 0;
+  background: none;
+}
+.market .foot-base span {
+  font:
+    400 0.96rem Trade,
+    sans-serif;
+}
+.market .footprint.compact {
+  padding-block: 12px;
+}
+.market .compact .foot-base {
+  border: 0;
+  padding: 0;
+}
+@media (max-width: 1100px) {
+  .market header nav {
+    gap: 16px;
+  }
+}
+@media (max-width: 960px) {
+  .market .tools .shop-now {
+    display: flex;
+  }
+  .market .foot-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .market header .tools {
+    gap: 2px;
+  }
+}
+@media (max-width: 740px) {
+  .market-page .spread,
+  .market .product-detail {
+    grid-template-columns: 100%;
+  }
+  .market .foot-grid {
+    gap: 18px 12px;
+  }
+  .market .foot-grid > div:first-child,
+  .market .foot-base small {
+    grid-column: 1/-1;
+    width: 100%;
+  }
+  .market .foot-grid > div:last-child {
+    grid-column: 1/-1;
+  }
+  .market .foot-base {
+    gap: 4px 16px;
+  }
+  .market .cart-line img {
+    width: 54px;
+    height: 54px;
+  }
+  .market .product-detail img {
+    aspect-ratio: 1.7;
+  }
+  .market .sticky-buy {
+    position: sticky;
+    top: var(--bar);
+    z-index: 1;
+    background: var(--paper);
+    padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+  }
+  .market .product-detail:focus-within .sticky-buy {
+    position: static;
+  }
+  .market .film .overture {
+    padding-bottom: 96px;
+  }
+  .market .opening .actions {
+    gap: 6px 16px;
+  }
+  .market .opening .actions .button {
+    flex-basis: 100%;
+  }
+  .market header {
+    padding-inline: 3%;
+    gap: 4px;
+  }
+  .market .tools .bag {
+    padding-inline: 0;
+    gap: 3px;
+  }
+  .market .tools .bag span {
+    display: none;
+  }
+  .market .tools .bag svg {
+    width: 19px;
+  }
+  .market header .brand {
+    font-size: 1.45rem;
+    gap: 5px;
+  }
+  .market header .brand small {
+    font-size: 0.5rem;
+    letter-spacing: 0.18em;
+  }
+  .market header .grain {
+    width: 26px;
+  }
+}
+@media (max-width: 370px) {
+  .market header .grain {
+    display: none;
+  }
+  .market .cart-line {
+    gap: 8px;
+  }
+}
+@media (max-height: 540px) {
+  .market .sticky-buy {
+    position: static;
+  }
+}
+.market .footprint .brand span {
+  font:
+    1.9rem Field,
+    Georgia,
+    serif;
+}
+.market .cluster + p {
+  margin-top: 18px;
+}
+@media (min-width: 961px) {
+  .market header .tools .shop-now {
+    display: none;
+  }
+}
+.market .pack-grid:has(.pack-card) {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+}
+.market .pack-grid:has(.pack-card:nth-child(2):last-child) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  max-width: 920px;
+}
+.market .pack-grid:has(.pack-card:nth-child(2):last-child) .pack-card {
+  max-width: 100%;
+}
+.market .pack-card > div p {
+  font-size: 1rem;
+}
+.market .pack-notes {
+  margin-top: 1.25rem;
+}
+
+.market .pack-grid .pack-card > a:first-child {
+  display: block;
+  overflow: hidden;
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.market .pack-grid .pack-card > a:first-child :is(img, .no-photo) {
+  margin-bottom: 0;
+}
+
+/* The product-first layout keeps the grain in the title and scrolls normally.
+   Leave the original pinned story in charge when its scene is running. */
+@media (prefers-reduced-motion: no-preference) {
+  .animate .market .film:not(.running):has(.featured) .kernel img {
+    animation: grain-settle 1.55s cubic-bezier(.22,.75,.28,1) both;
+  }
+  .animate .market .film:has(.featured) .opening h1 b {
+    animation: resolve .64s var(--spring) backwards;
+  }
+  .animate .market .film:has(.featured) .last-line b {
+    animation-delay: 90ms;
+  }
+  .animate .market .panel[open] {
+    animation: resolve .25s var(--spring);
+  }
+  .animate .market .pack-grid .pack-card > a:first-child img {
+    transition: transform .48s var(--spring);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .animate .market .pack-grid .pack-card:is(:hover, :focus-within) > a:first-child img {
+      transform: scale(1.035);
+    }
+    .animate .market .film:has(.featured) .kernel {
+      transition: transform .6s var(--spring);
+    }
+    .animate .market .film:has(.featured) .opening h1:hover .kernel {
+      transform: translateY(-3px) rotate(4deg);
+    }
+  }
+  @supports (animation-timeline: view()) {
+    /* Clip artwork without creating a separate scroll container for view(). */
+    .market .film:has(.featured) .chapter {
+      overflow: clip;
+    }
+    .animate .market .film:has(.featured) .chapter .narration,
+    .animate .market .selection figure,
+    .animate .market .pack-grid .pack-card > a:first-child {
+      animation: resolve linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+    .animate .market .film:has(.featured) .chapter :is(picture img, .harvest-still) {
+      animation: harvest-focus linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 65%;
+    }
+  }
+}
+@keyframes grain-settle {
+  from { transform: translateY(7px) rotate(-12deg) scale(.95); }
+  65% { transform: translateY(-2px) rotate(2deg); }
+  to { transform: none; }
+}
+@keyframes harvest-focus {
+  from { transform: scale(1.045); }
+  to { transform: none; }
+}
+.market .product-detail :is(input, select, a) {
+  scroll-margin-top: 78px;
+}
+@media (min-width: 961px) {
+  .market.page-home:not(:has(aside)) header {
+    display: flex;
+    justify-content: space-between;
+  }
+  .market.page-home header nav a:last-child {
+    position: relative;
+    right: auto;
+  }
+  .market.page-home header .tools:before {
+    display: none;
+  }
+}

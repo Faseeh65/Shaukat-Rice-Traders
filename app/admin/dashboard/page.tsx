@@ -46,13 +46,13 @@ export default async function AdminDashboard({searchParams}:{searchParams:Promis
       <details><summary>Add a pack</summary><PackForm/></details>
       {data.packs.map(item=><details key={item.sku}>
         <summary>{item.name} · {item.pack} · PKR {item.price?.toLocaleString('en-US')} · {item.published?'Published':'Draft'}</summary>
-        <p>{item.sku} · {item.stock} on hand · {item.reserved} reserved</p>
+        <p>{item.sku} · {item.stock} on hand · {item.reserved} reserved · {(item.stock??0)-(item.reserved??0)} available</p>
         {item.editable ? <PackForm item={item}/> : <p>Manage this shared inventory in Supabase.</p>}
       </details>)}
     </section>
     <section>
       <h2>Orders ({data.total})</h2>
-      {data.orders.length ? data.orders.map(order=><p key={order.ref}>{order.ref} · {order.status} · {new Date(order.placed ?? 0).toLocaleString('en-GB',{timeZone:'Asia/Karachi'})} PKT</p>) : <p>No orders yet. Online checkout is closed.</p>}
+      {data.orders.length ? data.orders.map(order=><p key={order.ref}>{order.ref} · {order.status} · {new Date(order.placed ?? 0).toLocaleString('en-GB',{timeZone:'Asia/Karachi'})} PKT</p>) : <p>No orders yet.</p>}
     </section>
   </>
   const account=<>

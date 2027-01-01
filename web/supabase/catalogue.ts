@@ -57,11 +57,11 @@ function isPack(value: unknown): value is CataloguePack {
 }
 
 // Server-side only. Unconfigured previews and outages keep the existing dish guide.
-export async function readCatalogue(
+export async function catalogueResult(
   base = hostedUrl,
   key = hostedKey,
   request = fetch
-): Promise<CataloguePack[]> {
+): Promise<CataloguePack[] | null> {
   if (!base || !key) return []
   try {
     if (!/^https:\/\/[a-z0-9]+\.supabase\.co\/?$/.test(base) || !key.startsWith('sb_publishable_'))
@@ -78,6 +78,9 @@ export async function readCatalogue(
     return rows
   } catch {
     console.warn('Supabase catalogue unavailable. Showing the dish guide only.')
-    return []
+    return null
   }
+}
+export async function readCatalogue(...args: Parameters<typeof catalogueResult>){
+ return (await catalogueResult(...args))??[]
 }

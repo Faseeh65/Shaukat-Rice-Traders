@@ -1,3 +1,14 @@
+import type { PublicView } from './public-site'
+import {channels} from '../web/shop'
+export const directories={
+ Shop:{'/shop':'Shop all rice','/#guide':'Rice guide','/cart':'Cart','/delivery':'Delivery'},
+ Company:{'/about':'Our story','/wholesale':'Wholesale','/contact':'Contact us'},
+ Help:{'/faq':'FAQs','/policies':'Order policies','/returns':'Returns and refunds'},
+ Information:{'/privacy':'Privacy','/terms':'Terms','/sitemap':'Sitemap'}
+}
+export function Links({links}:{links:Record<string,string>}){
+ return <>{Object.entries(links).map(([path,name])=><a key={path} href={path}>{name}</a>)}</>
+}
 import type { View } from './model'
 
 const paths: Record<string, string> = {
@@ -76,7 +87,7 @@ function Brand() {
     </a>
   )
 }
-export function Header({ v }: { v: Pick<View,'demo'|'samples'|'path'|'count'> }) {
+export function Header({ v }: { v: Pick<View,'demo'|'samples'|'path'|'count'> & {publicOnly?:boolean} }) {
   return (
     <>
       <a className="skip" href="#main">
@@ -91,7 +102,7 @@ export function Header({ v }: { v: Pick<View,'demo'|'samples'|'path'|'count'> })
             '/shop': 'Shop rice',
             '/#guide': 'Rice guide',
             '/wholesale': 'Wholesale',
-            '/about': 'Our story',
+            '/about': 'Our story',...(v.publicOnly?{'/contact':'Contact'}:{}),
           }).map(([path, label]) => (
             <a key={path} href={path} aria-current={v.path === path ? 'page' : undefined}>
               {label}
@@ -99,13 +110,14 @@ export function Header({ v }: { v: Pick<View,'demo'|'samples'|'path'|'count'> })
           ))}
         </nav>
         <div className="tools">
+          {v.publicOnly&&<a href="/shop" className="shop-now">Shop</a>}
           <a href="/shop#search" aria-label="Search rice">
             <Icon name="search" />
           </a>
-          <a href="/cart" className="bag">
+          <a href="/cart" aria-label="Cart" className="bag">
             <Icon name="bag" />
             <span>Cart</span>
-            <b>{v.count}</b>
+            <b aria-live="polite">{v.count}</b>
           </a>
           <details className="mobile-menu">
             <summary id="menu" aria-controls="navigation" aria-label="Menu">
@@ -117,7 +129,22 @@ export function Header({ v }: { v: Pick<View,'demo'|'samples'|'path'|'count'> })
     </>
   )
 }
-export function Footer({ v }: { v: Pick<View,'demo'> }) {
+export function Footer({ v }: { v: Pick<View,'demo'>&{publicOnly?:false}|PublicView }) {
+ if(v.publicOnly){
+ const compact=['checkout','confirmation'].includes(v.mode)
+ return <footer className={'footprint'+(compact?' compact':'')}>
+ {!compact&&<div className="foot-grid">
+ <div><Brand/><p>Rice for home and trade. One price per pack for every buyer.</p>
+ {channels(v.site.info).map(([name,href])=><a key={href} href={href}>{name}</a>)}</div>
+ {Object.entries(directories).slice(0,3).map(([title,links])=><div key={title}><h2>{title}</h2><Links links={links}/></div>)}
+ </div>}
+ <div className="foot-base">
+ <small>© {new Date().getFullYear()} Shaukat Rice Traders</small>
+ {compact&&<Links links={{'/contact':'Contact','/delivery':'Delivery','/returns':'Returns'}}/>}
+ <Links links={directories.Information}/>
+ <button id="reduce" aria-pressed="false" hidden><span>Reduce motion</span></button>
+ <a href="#top">Back to top ↑</a></div></footer>
+ }
   return (
     <footer className="estate">
       <div className="signature">
