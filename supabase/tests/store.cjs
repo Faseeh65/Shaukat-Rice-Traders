@@ -90,6 +90,7 @@ async function clean(db) {
  delete from rice.enquiry where guest in(table demo_only.guests);
  delete from rice.guest where id in(table demo_only.guests);
  delete from demo_only.guests;
+ delete from storage.objects where bucket_id='rice-pack-images' and name in(select sku||'.webp' from demo_only.owned);
  delete from rice.presentation where product in(table demo_only.owned);
  delete from rice.product_pack where sku in(table demo_only.owned);
  delete from rice.movement where pool in(select 'pack/'||sku from demo_only.owned);
@@ -222,6 +223,7 @@ async function main() {
   try {
     if (fresh) await prepare(db)
     await db.exec('select * from demo_only.owned')
+    if (!fresh) await require('./photos.cjs').upgrade(db)
     if (action === 'test') return await test(db)
     if (action === 'clean') {
       await clean(db)

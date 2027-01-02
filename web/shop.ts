@@ -1,5 +1,5 @@
 import type { CataloguePack } from './supabase/catalogue'
-export type Pack = CataloguePack & { group?: string; capacity?: number }
+export type Pack = CataloguePack & { group?: string; capacity?: number; imageRevision?: string }
 export type Info = Record<string, string>
 export type Site = {
   status: 'ready' | 'missing' | 'unavailable'
@@ -101,4 +101,13 @@ export function filterPacks(packs: Pack[], f: Filters) {
   )
   if (f.sort) rows.sort((a, b) => (rate(a) - rate(b)) * (f.sort === 'high' ? -1 : 1))
   return rows
+}
+export function imageUrl(sku: string, revision: string, preview = false) {
+  return (
+    '/pack-image/' +
+    encodeURIComponent(sku) +
+    '?v=' +
+    encodeURIComponent(revision) +
+    (preview ? '&preview=1' : '')
+  )
 }

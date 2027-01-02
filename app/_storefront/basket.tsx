@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect, useRef, type FormEvent } from 'react'
 import {
+  imageUrl,
   type Item,
   type Line,
   type Receipt,
@@ -328,7 +329,21 @@ export function Basket({ packs, info, checkout }: { packs: Pack[]; info: Info; c
           <div className="sheet">
             {rows?.map(({ i, pack }) => (
               <div className="cart-line" key={i.sku}>
-                <img src="/static/rice.webp" alt="Rice in a bowl" width="76" height="76" />
+                <img
+                  key={i.sku}
+                  className={pack?.imageRevision ? 'uploaded-pack' : undefined}
+                  src={pack?.imageRevision ? imageUrl(pack.sku, pack.imageRevision) : '/static/rice.webp'}
+                  alt={pack?.imageRevision ? pack.name + ' ' + pack.pack : 'Rice in a bowl'}
+                  width="76"
+                  height="76"
+                  onError={(e) => {
+                    if (e.currentTarget.className) {
+                      e.currentTarget.className = ''
+                      e.currentTarget.alt = 'Rice in a bowl'
+                      e.currentTarget.src = '/static/rice.webp'
+                    }
+                  }}
+                />
                 <div>
                   <strong>{pack?.name || i.sku}</strong> · {pack?.pack}
                   <p>

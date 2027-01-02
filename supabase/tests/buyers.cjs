@@ -271,6 +271,93 @@ module.exports = async function buyers(base, db, guest, password) {
     await goto('/contact')
     await check('shop@example.test')
     console.log('Admin inbox, orders and contact publishing verified.')
+    await p.goto(base + '/admin/dashboard')
+    await click('Website', rail)
+    await click('Product catalogue', rail)
+    const catalogue = p.locator('.website.products-only')
+    const add = catalogue.locator('details').first()
+    await add.locator('summary').click()
+    for (const [name, value] of Object.entries({
+      sku: 'PIC-5',
+      name: 'Photo trial',
+      pack: '5 kg',
+      price: '950',
+      stock: '4',
+    }))
+      await add.locator('[name="' + name + '"]').fill(value)
+    const pick = async (root, path) => {
+      await root.locator('input[type=file]').setInputFiles(path)
+      await root.locator('img[alt="Selected product photo"]').waitFor()
+    }
+    const decoded = async (img) => {
+      await img.scrollIntoViewIfNeeded()
+      await img.evaluate((image) => image.decode())
+      assert.ok(await img.evaluate((image) => image.naturalWidth > 0 && image.naturalWidth <= 1200))
+    }
+    await pick(add, 'public/static/handi-450.webp')
+    await size(390)
+    await snap('new-pack-390')
+    await size(1440)
+    await click('Save pack', add)
+    await p.waitForURL('**/admin/dashboard?notice=saved')
+    const draft = catalogue.locator('details').filter({ hasText: 'PIC-5' })
+    await draft.locator('summary').click()
+    await decoded(draft.locator('.pack-photo img'))
+    for (const suffix of ['', '?preview=1'])
+      assert.equal((await fetch(base + '/pack-image/PIC-5' + suffix)).status, 404)
+    const item = catalogue.locator('details').filter({ hasText: 'DEMO-BIR-5' })
+    await item.locator('summary').click()
+    const photo = item.locator('.pack-photo')
+    const shopper = await page(390)
+    // A filename and MIME type alone must never make an upload valid.
+    const invalid = await p.request.post(base + '/admin/action', {
+      headers: { Origin: base },
+      multipart: {
+        action: 'uploadPhoto',
+        sku: 'DEMO-BIR-5',
+        photo: { name: 'invalid.png', mimeType: 'image/png', buffer: Buffer.from('invalid image') },
+      },
+    })
+    assert.equal(invalid.status(), 400)
+    const denied = await shopper.request.post(base + '/admin/action', {
+      headers: { Origin: base },
+      multipart: { action: 'removePhoto', sku: 'DEMO-BIR-5' },
+    })
+    assert.equal(denied.status(), 403)
+    let first
+    for (const [operation, path] of [
+      ['Upload', 'public/static/handi-450.webp'],
+      ['Replace', 'public/static/pulao-450.webp'],
+    ]) {
+      await pick(photo, path)
+      await click(operation + ' photo', photo)
+      await photo.getByText(/Photo saved/).waitFor()
+      await decoded(photo.locator('img'))
+      const result = await fetch(base + '/pack-image/DEMO-BIR-5')
+      assert.equal(result.headers.get('content-type'), 'image/webp')
+      const bytes = Buffer.from(await result.arrayBuffer())
+      if (first) assert.notDeepEqual(bytes, first)
+      first = bytes
+      for (const route of ['/', '/shop', '/rice/DEMO-BIR-5']) {
+        await shopper.goto(base + route)
+        await decoded(shopper.locator('.pack-card img.uploaded-pack[src^="/pack-image/DEMO-BIR-5?"]').first())
+      }
+    }
+    await click('Add to cart', shopper.locator('.product-detail'))
+    await shopper.getByRole('link', { name: 'View cart', exact: true }).click()
+    await decoded(shopper.locator('.cart-line img.uploaded-pack'))
+    await shopper.goto(base + '/rice/DEMO-BIR-5')
+    await size(390)
+    await photo.screenshot({ path: '.review/rollback/edit-photo.png' })
+    p.once('dialog', (d) => d.accept())
+    await click('Remove photo', photo)
+    await photo.getByText('Photo removed.').waitFor()
+    assert.equal((await fetch(base + '/pack-image/DEMO-BIR-5')).status, 404)
+    await shopper.reload()
+    await decoded(shopper.locator('.product-detail img'))
+    assert.equal(await shopper.locator('.product-detail .uploaded-pack').count(), 0)
+    await shopper.close()
+    console.log('Draft privacy, owner preview, upload, shop, detail, replace, remove and fallback verified.')
     assert.deepEqual(errors, [])
   } catch (e) {
     console.error(

@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
 import { guides } from '../public-site'
-import { type Pack, type Site, grams, label, money, productUrl, groupPacks } from '../../web/shop'
+import { type Pack, type Site, grams, label, money, productUrl, groupPacks, imageUrl } from '../../web/shop'
 import { Add, Area } from './basket'
 
 const dishes = ['handi', 'pulao', 'everyday', 'bowls']
@@ -19,29 +19,45 @@ export function Card({
   const [sku, choose] = useState(selected || packs.find((p) => p.available)?.sku || packs[0].sku)
   const pack = packs.find((p) => p.sku === sku) || packs[0]
   const [qty, amount] = useState(1)
-  const [failed, hide] = useState(false)
+  const [failed, hide] = useState('')
+  const original = pack.imageRevision && imageUrl(pack.sku, pack.imageRevision)
   const i = guides.findIndex((g) => g[0] === pack.dish)
+  const illustration = '/static/' + (dishes[i] || 'rice') + '.webp'
+  const [missing, mark] = useState('')
+  const src = original && missing !== original ? original : illustration
   const image = useRef<HTMLImageElement>(null)
   // An eager image can fail before React attaches the error handler.
   useEffect(() => {
     const node = image.current
-    if (node?.complete && !node.naturalWidth) hide(true)
-  }, [i])
+    if (node?.complete && !node.naturalWidth) {
+      if (src === original) mark(src)
+      else hide(src)
+    }
+  }, [src, original])
   const weight = grams(pack.pack)
   const url = productUrl(pack.sku) + query
-  const photo = failed ? (
-    <span className="no-photo">Photo unavailable</span>
-  ) : (
-    <img
-      ref={image}
-      width="619"
-      height="619"
-      loading={selected ? 'eager' : 'lazy'}
-      src={'/static/' + (dishes[i] || 'rice') + '.webp'}
-      onError={() => hide(true)}
-      alt={i >= 0 ? label(pack.dish!) + ' serving suggestion' : 'Illustrative bowl of rice'}
-    />
-  )
+  const photo =
+    failed === src ? (
+      <span className="no-photo">Photo unavailable</span>
+    ) : (
+      <img
+        key={src}
+        className={src === original ? 'uploaded-pack' : undefined}
+        ref={image}
+        width="619"
+        height="619"
+        loading={selected ? 'eager' : 'lazy'}
+        src={src}
+        onError={() => (src === original ? mark(src) : hide(src))}
+        alt={
+          src === original
+            ? pack.name + ' · ' + pack.pack
+            : i >= 0
+              ? label(pack.dish!) + ' serving suggestion'
+              : 'Illustrative bowl of rice'
+        }
+      />
+    )
   return (
     <article className={'pack-card' + (selected ? ' product-detail' : '')}>
       {selected ? (

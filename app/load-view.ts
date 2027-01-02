@@ -1,3 +1,4 @@
+import { imageVersions } from '../web/supabase/photos'
 import { headers } from 'next/headers'
 import { cache } from 'react'
 import { publicView, type PublicView } from './public-site'
@@ -10,12 +11,14 @@ export const view = cache(async (): Promise<View | PublicView> => {
   if (process.env.VERCEL || !process.env.RICE_VIEW_URL) {
     const page = publicView(h.get('x-store-path') ?? '/missing')
     if (page.path.startsWith('/admin')) return page
-    const [settings, rows, copy] = await Promise.all([
+    const needsPacks = ['home', 'shop', 'detail', 'sitemap', 'wholesale', 'cart', 'checkout'].includes(
+      page.mode
+    )
+    const [settings, rows, copy, images] = await Promise.all([
       site(h.get('host')),
-      ['home', 'shop', 'detail', 'sitemap', 'wholesale', 'cart', 'checkout'].includes(page.mode)
-        ? catalogueResult()
-        : [],
+      needsPacks ? catalogueResult() : [],
       ['home', 'about', 'policies'].includes(page.mode) ? readShopCopy() : null,
+      needsPacks ? imageVersions() : null,
     ])
     page.display = copy
     page.site = settings
@@ -27,6 +30,7 @@ export const view = cache(async (): Promise<View | PublicView> => {
       const meta = settings.products[p.sku]
       return {
         ...p,
+        imageRevision: images && Object.hasOwn(images, p.sku) ? images[p.sku] : undefined,
         dish: meta?.dish || p.dish,
         description: meta?.description || p.description,
         group: meta?.group,

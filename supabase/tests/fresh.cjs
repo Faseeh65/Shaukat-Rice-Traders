@@ -13,6 +13,7 @@ async function initialize(db) {
     CREATE ROLE anon;
     CREATE ROLE authenticated;
     CREATE ROLE service_role;
+    ${require('./photos.cjs').schema}
     CREATE SCHEMA auth;
     GRANT USAGE ON SCHEMA auth TO authenticated;
     CREATE TABLE auth.users(id uuid PRIMARY KEY, email_confirmed_at timestamptz,
@@ -51,14 +52,30 @@ async function verify(db) {
   const draft = { sku:'TEST-1', price:150, stock:6, name:'Basmati', pack:'5 kg', revision:-1, published:0 }
   assert.equal(await dashboard(draft), true)
   assert.equal((await catalogue()).length, 0)
+  const visibleImages = async () => (await db.query('select sku from public.rice_pack_images()')).rows
+  const photo = "insert into storage.objects(bucket_id,name) values('rice-pack-images','TEST-1.webp')"
+  await assert.rejects(db.exec(photo.replace('TEST-1','UNKNOWN')), {code:'42501'})
+  await db.exec(photo)
+  assert.deepEqual(await visibleImages(),[{sku:'TEST-1'}])
+  await db.exec('set role anon')
+  assert.deepEqual(await visibleImages(),[])
+  await assert.rejects(db.exec(photo.replace('TEST-1','NEW')), {code:'42501'})
+  await db.exec('set role authenticated')
   const edit = { ...draft, revision:0, previous:6, stock:4, published:1 }
   await dashboard(edit)
   assert.equal((await dashboard()).packs[0].stock, 4)
   await assert.rejects(dashboard(edit), { code:'P0002' })
   assert.equal((await catalogue()).length, 1)
+  await db.exec('set role anon')
+  assert.deepEqual(await visibleImages(),[{sku:'TEST-1'}])
+  assert.equal((await db.query("delete from storage.objects returning name")).rows.length,0)
+  await db.exec('set role authenticated')
+  await db.exec('delete from storage.objects')
+  assert.deepEqual(await visibleImages(),[])
   await require('./office.cjs')(db,uid)
   await db.exec('RESET ROLE; DELETE FROM auth.sessions; SET ROLE authenticated')
   await assert.rejects(dashboard(), { code:'42501' })
+  await assert.rejects(db.exec(photo), { code:'42501' })
   console.log(`Verified ${files.length} migrations, permissions, accounting, catalogue, stock and revocation.`)
 }
 

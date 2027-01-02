@@ -43,6 +43,7 @@ module.exports = async function serve(db, action, guest, previewPort) {
       )
     }
     if (req.headers.get('apikey') !== 'sb_publishable_test') throw Error('Unexpected key')
+    if (rpc==='rice_pack_images'||url.pathname.startsWith('/storage/v1/object/'))return require('./photos.cjs').storage(db,req,auth)
     if (rpc === 'rice_catalogue')
       // The isolated adapter can quote a local stock ceiling without exposing live stock counts.
       return Response.json(

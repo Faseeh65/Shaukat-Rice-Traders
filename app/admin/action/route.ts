@@ -1,7 +1,9 @@
+import { productImage } from './product-image'
+import { skuPattern,writeImage } from '../../../web/supabase/photos'
 import { NextRequest, NextResponse } from 'next/server'
 import { cookieName, sessionToken } from '../session'
 import {
-  ApiError, changePassword, currentUser, authorize, savePack, signIn, signOut,
+  ApiError, dashboard, changePassword, currentUser, authorize, savePack, signIn, signOut,
 } from '../../../web/supabase/admin'
 
 const login='/admin'
@@ -18,16 +20,42 @@ function go(path:string, token?:string) {
 export async function POST(request:NextRequest) {
   const host=request.headers.get('host')
   const scheme=process.env.VERCEL ? 'https:' : request.nextUrl.protocol
-  if (!host || request.headers.get('origin')!==scheme+'//'+host ||
-      request.headers.get('content-type')?.split(';')[0]!=='application/x-www-form-urlencoded')
-    return new NextResponse(null,{status:403})
-  if (Number(request.headers.get('content-length'))>8192) return new NextResponse(null,{status:413})
-  const body=await request.text()
-  if (body.length>8192) return new NextResponse(null,{status:413})
-  const form=new URLSearchParams(body)
-  const field=(name:string)=>form.get(name)??''
-  const action=field('action')
+  if(!host||request.headers.get('origin')!==scheme+'//'+host)return new NextResponse(null,{status:403})
   const token=await sessionToken()
+  const type=request.headers.get('content-type')?.split(';')[0]
+  let form:FormData|URLSearchParams
+  let photo:Uint8Array<ArrayBuffer>|null=null
+  if(type==='multipart/form-data'){
+    if(!token)return new NextResponse(null,{status:403})
+    const length=Number(request.headers.get('content-length'))
+    if(!Number.isSafeInteger(length)||length<1||length>4194304+16384)return new NextResponse(null,{status:413})
+    try{form=await request.formData()}catch{return new NextResponse(null,{status:400})}
+    const operation=form.get('action')
+    const sku=form.get('sku')
+    if(typeof sku!=='string'||!skuPattern.test(sku)||!['save','uploadPhoto','removePhoto'].includes(String(operation)))return new NextResponse(null,{status:400})
+    try{await dashboard(token)}catch{return new NextResponse(null,{status:403})}
+    const file=form.get('photo')
+    if(file instanceof File&&file.size){
+      try{photo=await productImage(file)}catch{
+        return operation==='save'?go(home+'?notice=badPhoto'):new NextResponse(null,{status:400})
+      }
+    }
+    if(operation!=='save'){
+      if(operation==='uploadPhoto'&&!photo)return new NextResponse(null,{status:400})
+      try{
+        await writeImage(sku,token,operation==='removePhoto'?null:photo)
+        return new NextResponse(null,{status:204})
+      }catch{return new NextResponse(null,{status:502})}
+    }
+  }else{
+    if(type!=='application/x-www-form-urlencoded')return new NextResponse(null,{status:403})
+    if(Number(request.headers.get('content-length'))>8192)return new NextResponse(null,{status:413})
+    const body=await request.text()
+    if(body.length>8192)return new NextResponse(null,{status:413})
+    form=new URLSearchParams(body)
+  }
+  const field=(name:string)=>String(form.get(name)??'')
+  const action=field('action')
   if (action==='logout') {
     if (token) await signOut(token)
     return go(login,'')
@@ -71,6 +99,10 @@ export async function POST(request:NextRequest) {
         revision:field('revision'),stock:field('stock'),previous:field('previous'),
         published:field('published')==='on'?1:0}
       await savePack(token, change)
+      if(photo){
+        try{await writeImage(change.sku,token,photo)}
+        catch{return go(home+'?notice=photoRetry')}
+      }
       return go(home+'?notice=saved')
     }
     return new NextResponse(null,{status:400})

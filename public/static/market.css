@@ -568,3 +568,9 @@ html:has(.market .panel[open]) {
     display: none;
   }
 }
+/* Keep the complete bag label visible without changing the card dimensions. */
+.market .pack-card img.uploaded-pack,
+.market .cart-line img.uploaded-pack {
+  object-fit: contain;
+  background: #fff;
+}

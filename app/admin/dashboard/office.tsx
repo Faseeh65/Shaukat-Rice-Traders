@@ -19,6 +19,7 @@ import {
   type Party,
   type Cart,
 } from '../../../web/office/books'
+import {ProductPhoto} from './product-photo'
 import {ShopManager} from './shop-manager'
 import { Brand, Icon, Modal, Table, type SymbolName, type Command } from './controls'
 import { EditorForm, type Editor } from './editor'
@@ -184,11 +185,13 @@ async function officeRequest(payload: Command | null) {
 }
 
 export function OfficeApp({
+  images,
   initial,
   website,
   account,
   notice,
 }: {
+  images:Record<string,string>
   initial: Office
   website: ReactNode
   account: ReactNode
@@ -198,7 +201,7 @@ export function OfficeApp({
   const [screen, setScreen] = useState(
     notice === 'password'
       ? 'My account'
-      : notice === 'saved' || notice === 'conflict'
+      : notice === 'saved' || notice === 'conflict'||notice==='badPhoto'||notice==='photoRetry'
         ? 'Product catalogue'
         : 'Dashboard'
   )
@@ -472,13 +475,17 @@ export function OfficeApp({
                 Use a different SKU from existing website packs.
               </p>
               <Table
-                columns={['SKU', 'Name', 'Bag', 'Retail', 'Status', '']}
+                columns={['SKU', 'Name', 'Bag', 'Retail', 'Status','Photo', '']}
                 rows={data.items.map((i) => [
                   i.sku,
                   i.name,
                   kg(i.bag),
                   money(i.retail),
                   i.listed ? 'Published' : 'Private',
+                  <details key={i.sku}>
+                    <summary>Product photo</summary>
+                    <ProductPhoto sku={i.sku} revision={Object.hasOwn(images, i.sku) ? images[i.sku] : undefined} />
+                  </details>,
                   <button
                     disabled={busy || (!i.listed && BigInt(i.retail) % 100n !== 0n)}
                     onClick={() => {

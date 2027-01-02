@@ -1,3 +1,5 @@
+import {ProductPhoto} from './product-photo'
+import {imageVersions} from '../../../web/supabase/photos'
 import { redirect } from 'next/navigation'
 import { sessionToken } from '../session'
 import { ApiError, dashboard, office, type Pack } from '../../../web/supabase/admin'
@@ -7,13 +9,15 @@ import './office.css'
 
 export const metadata={title:'Admin dashboard — Shaukat Rice Traders', robots:{index:false,follow:false}}
 const messages:Record<string,string>={
+  badPhoto:'Pack not saved. Choose a valid JPG, PNG or WebP up to 4 MB and 25 megapixels.',
+  photoRetry:'Pack saved, but the photo failed. Open the saved pack and upload the photo again.',
   saved:'Pack saved. Published packs appear in the shop.',
   conflict:'Pack could not be saved. Check the SKU, quantities and latest stock before trying again.',
   password:'Check your email and current password. Enter the same new password twice, using at least 12 characters.'
 }
 
 function PackForm({item}:{item?:Pack}) {
-  return <form method="post" action="/admin/action">
+  return <form method="post" action="/admin/action" encType={item?undefined:'multipart/form-data'}>
     <input type="hidden" name="action" value="save"/>
     <input type="hidden" name="revision" value={item?.revision??-1}/>
     <input type="hidden" name="previous" value={item?.stock??0}/>
@@ -22,6 +26,7 @@ function PackForm({item}:{item?:Pack}) {
     <label>Pack size<input name="pack" required maxLength={40} placeholder="5 kg" defaultValue={item?.pack ?? undefined}/></label>
     <label>Price (PKR)<input type="number" name="price" required min={1} max={100000000} defaultValue={item?.price ?? undefined}/></label>
     <label>Packs on hand<input type="number" name="stock" required min={item?.reserved??0} max={10000000} defaultValue={item?.stock??0}/></label>
+    {!item&&<ProductPhoto/>}
     <label><input type="checkbox" name="published" defaultChecked={item?.published}/> Publish in shop</label>
     <button>Save pack</button>
   </form>
@@ -38,6 +43,7 @@ export default async function AdminDashboard({searchParams}:{searchParams:Promis
   const data=(!state || state.rights.includes('owner')) ? await dashboard(token).catch(()=>{
     redirect('/admin?notice=offline')
   }) : null
+  const images=data?await imageVersions(token):{}
   const website=data && <>
     {notice && Object.hasOwn(messages,notice) && <p role="status" className="rice-note">{messages[notice]}</p>}
     <section>
@@ -47,6 +53,7 @@ export default async function AdminDashboard({searchParams}:{searchParams:Promis
       {data.packs.map(item=><details key={item.sku}>
         <summary>{item.name} · {item.pack} · PKR {item.price?.toLocaleString('en-US')} · {item.published?'Published':'Draft'}</summary>
         <p>{item.sku} · {item.stock} on hand · {item.reserved} reserved · {(item.stock??0)-(item.reserved??0)} available</p>
+        <ProductPhoto sku={item.sku} revision={Object.hasOwn(images,item.sku)?images[item.sku]:undefined}/>
         {item.editable ? <PackForm item={item}/> : <p>Manage this shared inventory in Supabase.</p>}
       </details>)}
     </section>
@@ -70,7 +77,7 @@ export default async function AdminDashboard({searchParams}:{searchParams:Promis
       </details>
     </section>
   </>
-  if(state) return <OfficeApp initial={state} website={website} account={account} notice={notice}/>
+  if(state) return <OfficeApp images={images} initial={state} website={website} account={account} notice={notice}/>
   return <main className="rice-admin limited-office" id="main">
     <div className="rice-heading">
       <h1>Business workspace</h1>
