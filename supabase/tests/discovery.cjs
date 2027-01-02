@@ -53,6 +53,19 @@ async function run() {
   assert.doesNotMatch(xml.slice(xml.indexOf('<urlset')), /cart|checkout|confirmation|admin|DEMO|\?|#/)
   const detail = await get('/rice/CHECK')
   assert.ok(detail.includes('rel="canonical" href="' + origin + '/rice/CHECK"'))
+  const graph = JSON.parse(detail.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph']
+  const product = graph.find((item) => item['@type'] === 'Product')
+  const trail = graph.find((item) => item['@type'] === 'BreadcrumbList')
+  assert.equal(trail.itemListElement.at(-1).item, origin + '/rice/CHECK')
+  assert.equal(product.sku, 'CHECK')
+  assert.deepEqual(product.offers, {
+    '@type': 'Offer',
+    url: origin + '/rice/CHECK',
+    price: 100,
+    priceCurrency: 'PKR',
+    availability: 'https://schema.org/OutOfStock',
+  })
+  assert.match(detail, /PKR 100/)
   assert.match(detail, /OutOfStock/)
   assert.match(detail, /Sold out/)
   assert.ok((await get('/sitemap')).includes('/rice/CHECK'))
@@ -60,7 +73,7 @@ async function run() {
   visible = false
   assert.ok(!(await get('/sitemap.xml')).includes('/rice/CHECK'))
   assert.equal((await fetch(base + '/rice/CHECK')).status, 404)
-  assert.match(await get('/shop'), /No packs have been published/)
+  assert.match(await get('/shop'), /There are no packs on sale today/)
   failure = true
   assert.match(await get('/shop'), /load the collection/)
   console.log(

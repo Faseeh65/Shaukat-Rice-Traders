@@ -32,6 +32,8 @@ export async function POST(req: NextRequest) {
       if (
         !details ||
         !validMessage(details) ||
+        (details.reference != null &&
+          (typeof details.reference !== 'string' || details.reference.length > 80)) ||
         Object.entries(details).some(
           ([k, v]) =>
             ![
@@ -44,6 +46,7 @@ export async function POST(req: NextRequest) {
               'rice',
               'frequency',
               'business',
+              'reference',
             ].includes(k) ||
             typeof v !== 'string' ||
             v.length > 1200

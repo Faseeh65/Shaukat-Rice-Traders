@@ -2,9 +2,19 @@
 import { useState, useRef } from 'react'
 import { type Pack } from '../../web/shop'
 import { useDraft, send, errors } from './basket'
-export function Enquiry({ trade, packs, sku }: { trade: boolean; packs: Pack[]; sku: string }) {
+export function Enquiry({
+  trade,
+  packs,
+  sku,
+  planned = '',
+}: {
+  trade: boolean
+  packs: Pack[]
+  sku: string
+  planned?: string
+}) {
   const id = trade ? 'trade:' + sku : 'general'
-  const { field, update, values } = useDraft(id)
+  const { field, update, values, feedback } = useDraft(id)
   const [busy, wait] = useState(false)
   const [issue, fail] = useState('')
   const [saved, confirm] = useState('')
@@ -53,10 +63,11 @@ export function Enquiry({ trade, packs, sku }: { trade: boolean; packs: Pack[]; 
       }}
     >
       <h2>{trade ? 'Supply request' : 'Send an enquiry'}</h2>
-      <input hidden name="website" autoComplete="off" tabIndex={-1} />
+      <input type="hidden" name="website" autoComplete="off" tabIndex={-1} />
       <label>
         Contact name
         <input {...field('name')} autoComplete="name" required minLength={2} maxLength={100} />
+        {feedback('name')}
       </label>
       <label>
         Phone or email
@@ -68,6 +79,7 @@ export function Enquiry({ trade, packs, sku }: { trade: boolean; packs: Pack[]; 
           pattern="[+]?[0-9]{7,15}|[^\s@]+@[^\s@]+\.[^\s@]+"
           title="Use a valid email or 7–15 digits"
         />
+        {feedback('reply')}
       </label>
       {trade ? (
         <>
@@ -75,6 +87,7 @@ export function Enquiry({ trade, packs, sku }: { trade: boolean; packs: Pack[]; 
           <label>
             City
             <input {...field('city')} autoComplete="address-level2" required minLength={2} maxLength={90} />
+            {feedback('city')}
           </label>
           <label>
             Rice or dish
@@ -86,6 +99,7 @@ export function Enquiry({ trade, packs, sku }: { trade: boolean; packs: Pack[]; 
               minLength={2}
               maxLength={100}
             />
+            {feedback('rice')}
           </label>
           <datalist id="packs">
             {packs.map((p) => (
@@ -96,20 +110,24 @@ export function Enquiry({ trade, packs, sku }: { trade: boolean; packs: Pack[]; 
             Quantity with units
             <input
               {...field('quantity')}
+              value={values.quantity ?? planned}
               required
               placeholder="50 kg"
               maxLength={70}
               pattern="[1-9][0-9]*(\.[0-9]+)?\s*(kg|packs?|bags?|tonnes?|tons?)"
               title="Use kg, packs, bags or tonnes"
             />
+            {feedback('quantity')}
           </label>
           <label>
             Business name (optional)
             <input {...field('business')} autoComplete="organization" maxLength={100} />
+            {feedback('business')}
           </label>
           <label>
-            Frequency (optional)
+            Frequency (one-off or recurring, optional)
             <input {...field('frequency')} maxLength={100} />
+            {feedback('frequency')}
           </label>
         </>
       ) : (
@@ -121,11 +139,20 @@ export function Enquiry({ trade, packs, sku }: { trade: boolean; packs: Pack[]; 
             <option>Order help</option>
             <option>Product</option>
           </select>
+          {feedback('topic')}
+        </label>
+      )}
+      {!trade && (
+        <label>
+          Order reference (optional)
+          <input {...field('reference')} maxLength={80} />
+          {feedback('reference')}
         </label>
       )}
       <label>
         {trade ? 'Notes (optional)' : 'Message'}
         <textarea {...field('message')} maxLength={1200} required={!trade} minLength={trade ? 0 : 5} />
+        {feedback('message')}
       </label>
       <p>
         See how we use your details in our <a href="/privacy">privacy notice</a>.

@@ -1,4 +1,4 @@
-import { blankSite, type Pack } from '../web/shop'
+import { blankSite, filterKeys, type Pack } from '../web/shop'
 
 export type PublicView = ReturnType<typeof publicView>
 
@@ -24,7 +24,7 @@ const publicPages = new Map([
     '/about',
     [
       'about',
-      'About Shaukat Rice Traders',
+      'Our story',
       'We bring household and trade buyers together in a single rice collection. The same pack carries the same price whether you cook for two or for a restaurant.',
     ],
   ],
@@ -80,6 +80,7 @@ export function origin() {
 }
 export function canIndex() {
   return (
+    !process.env.RICE_LOCAL_STORE &&
     !!origin() &&
     process.env.ALLOW_INDEXING === 'true' &&
     process.env.NODE_ENV === 'production' &&
@@ -92,14 +93,27 @@ export function publicView(url: string) {
   const sku = path.match(/^\/rice\/([a-zA-Z0-9_-]{1,48})$/)?.[1] || ''
   const page = sku ? ['detail', 'Rice pack', 'Choose a pack for your kitchen.'] : publicPages.get(path)
   const q = (params.get('q') || '').trim()
-  const dish = params.get('dish') || ''
+  const rawDish = (params.get('dish') || '').trim().replace(/\s+/g, ' ')
+  const dish = rawDish === 'Everyday meals' ? 'Everyday' : rawDish
+  const filters = {
+    q,
+    dish,
+    weight: params.get('weight') || '',
+    variety: params.get('variety') || '',
+    stock: params.get('stock') || '',
+    sort: params.get('sort') || '',
+  }
   const valid =
     page &&
     q.length <= 60 &&
+    filters.weight.length <= 40 &&
+    filters.variety.length <= 100 &&
+    ['', 'available'].includes(filters.stock) &&
+    ['', 'low', 'high'].includes(filters.sort) &&
     (!dish || guides.some((g) => g[0] === dish)) &&
     Array.from(params.keys()).every(
       (k) =>
-        (((path === '/shop' || !!sku) && ['q', 'dish'].includes(k)) ||
+        (((path === '/shop' || !!sku) && (filterKeys.some((key) => key === k) || k === 'size')) ||
           (path === '/wholesale' && k === 'sku')) &&
         params.getAll(k).length === 1
     )
@@ -113,9 +127,12 @@ export function publicView(url: string) {
     copy,
     count: 0,
     sku,
-    chosen: params.get('sku') || '',
+    chosen: params.get('sku') || params.get('size') || '',
     site: blankSite,
     failed: false,
+    unconfigured: false,
+    filters,
+    testStore: false,
     demo: false,
     samples: false,
     display: null as Record<string, string> | null,

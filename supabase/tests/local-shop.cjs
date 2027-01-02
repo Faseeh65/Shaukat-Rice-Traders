@@ -3,8 +3,8 @@ const { once } = require('node:events')
 const { uid } = require('./fresh.cjs')
 const { randomUUID } = require('node:crypto')
 const host = '127.0.0.1'
-module.exports = async function serve(db, action, guest) {
-  const port = action === 'run' ? 5391 : 0
+module.exports = async function serve(db, action, guest, previewPort) {
+  const port = action === 'run' ? previewPort : 0
   const project = 'https://zxneqfnbwnoidciiybqw.supabase.co'
   const auth = randomUUID(),
     serverKey = randomUUID()
@@ -44,7 +44,13 @@ module.exports = async function serve(db, action, guest) {
     }
     if (req.headers.get('apikey') !== 'sb_publishable_test') throw Error('Unexpected key')
     if (rpc === 'rice_catalogue')
-      return Response.json((await db.query('select * from public.rice_catalogue()')).rows)
+      // The isolated adapter can quote a local stock ceiling without exposing live stock counts.
+      return Response.json(
+        (
+          await db.query(`select c.*,floor((b.on_hand-b.reserved)/o.units)::integer as capacity
+        from public.rice_catalogue() c join rice.offer o using(sku) join rice.balance b on b.id=o.pool order by c.name,c.sku`)
+        ).rows
+      )
     if (['rice_shop_copy', 'rice_site'].includes(rpc))
       return Response.json((await db.query('select public.' + rpc + '() data')).rows[0].data)
     if (rpc === 'token') {
@@ -90,9 +96,24 @@ module.exports = async function serve(db, action, guest) {
     if (action === 'lab') return await require('./mobile-lab.cjs')(base)
     if (action === 'browser') return await require('./buyers.cjs')(base, db, guest, password)
     console.log('Isolated test store at ' + base + ' · synthetic data only')
-    await once(process, 'SIGINT')
+    // A background review has no console for Ctrl+C. Only the local workspace can signal it.
+    const fs = require('node:fs')
+    await new Promise((resolve) => {
+      const done = () => {
+        process.off('SIGINT', done)
+        fs.unwatchFile('.review/shop.stop', onSignal)
+        resolve()
+      }
+      function onSignal(current, previous) {
+        if (current.size > previous.size) done()
+      }
+      fs.watchFile('.review/shop.stop', { interval: 500 }, onSignal)
+      process.once('SIGINT', done)
+    })
   } finally {
+    const stopped = once(server, 'close')
     server.close()
+    await stopped
     await app.close()
     global.fetch = native
   }

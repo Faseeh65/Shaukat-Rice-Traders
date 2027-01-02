@@ -1,5 +1,7 @@
 # Storefront and owner handoff
 
+See the [January redesign report](review/README.md) for current captures, test results and the one-command preview. The earlier results below document the previous release candidate.
+
 This is a local release candidate. No deployment, production migration, real orders, payment collection or customer communication occurred. The five existing SQL migrations are unchanged.
 
 ## Why the reviewed site was closed
@@ -21,7 +23,7 @@ npm.cmd run shop:seed
 npm.cmd run shop:demo
 ```
 
-Open [the loopback shop](http://127.0.0.1:5391). Confirm the synthetic banner. Use a clean private browser window for each independent run. This production bundle runs locally with requests intercepted by an isolated PostgreSQL and Auth transport. Only loopback is allowed. The fixtures live in `.review/shop-v2` with a dedicated ownership schema. The seed accepts no database target. A second seed updates owned offers without replenishing reservations. The four SKUs live only in test files. No notification or payment provider is invoked.
+Open [the loopback shop](http://127.0.0.1:5392). Confirm the synthetic banner. Use a clean private browser window for each independent run. This production bundle runs locally with requests intercepted by an isolated PostgreSQL and Auth transport. Only loopback is allowed. The fixtures live in `.review/shop-v3` with a dedicated ownership schema. The seed accepts no database target. A second seed updates owned offers without replenishing reservations. The four SKUs live only in test files. No notification or payment provider is invoked.
 
 Optional owner walkthrough on the same simulation: before starting `shop:demo`, set a temporary, unique local password of at least 12 characters in the process environment using the following PowerShell prompt. Never reuse the real Supabase password.
 
@@ -31,7 +33,7 @@ npm.cmd run shop:demo
 Remove-Item Env:TEST_OWNER_PASSWORD
 ```
 
-Sign in at [the test admin](http://127.0.0.1:5391/admin) with `owner@example.test` and that temporary password. No default password is provided. The demo owner session follows the existing 15-minute database check. Use a fresh automated browser run for a new disposable session. The desktop shortcut points to production and must not be used for rehearsal.
+Sign in at [the test admin](http://127.0.0.1:5392/admin) with `owner@example.test` and that temporary password. No default password is provided. The demo owner session follows the existing 15-minute database check. Use a fresh automated browser run for a new disposable session. The desktop shortcut points to production and must not be used for rehearsal.
 
 1. Search **basmati**. Two packs appear. Add the 5 kg Biryani pack at PKR 2,000, or PKR 400/kg. Open the cart and press +. Add the 1 kg Everyday pack and reload. Verify 3 units, 11 kg and PKR 4,300. Remove Everyday.
 2. Choose **Checkout**. Use Test Guest, 00000000000, Test City and 1 Sample Street. Check the PKR 150 fee and **Place order · PKR 4,150**. Only the offline simulation is offered. Opening Privacy and returning keeps the draft.

@@ -107,6 +107,31 @@ async function main() {
     page.screenshot({ path: path.join(privateDir, name + '.png'), animations: 'disabled' })
   try {
     await page.goto(base + '/admin')
+    await page.evaluate(() => document.fonts.ready)
+    await page.locator('.rice-signin section').evaluate(async (card) => {
+      await Promise.all(card.getAnimations().map((animation) => animation.finished))
+    })
+    assert.equal(await page.locator('header, footer').count(), 0)
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 844 })
+      const card = await page.locator('.rice-signin section').boundingBox()
+      assert.ok(Math.abs(card.x + card.width / 2 - width / 2) < 1, 'Sign-in card centered horizontally')
+      assert.ok(Math.abs(card.y + card.height / 2 - 422) < 1, 'Sign-in card centered vertically')
+      const edges = await page.locator('.signin-field, .signin-submit').evaluateAll((controls) =>
+        controls.map((control) => {
+          const { left, right } = control.getBoundingClientRect()
+          return [left, right]
+        })
+      )
+      assert.equal(edges.length, 3)
+      assert.deepEqual(edges[1], edges[0])
+      assert.deepEqual(edges[2], edges[0])
+    }
+    await page.setViewportSize({ width: 1440, height: 1000 })
+    await click('Show password')
+    assert.equal(await page.locator('input[name=password]').getAttribute('type'), 'text')
+    await click('Hide password')
+    assert.equal(await page.locator('input[name=password]').getAttribute('type'), 'password')
     await page.locator('input[name=email]').fill('owner@example.test')
     await page.locator('input[name=password]').fill('offline-fixture')
     await click('Sign in')

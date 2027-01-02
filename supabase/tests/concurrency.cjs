@@ -102,13 +102,17 @@ async function run() {
     const invoice = await rpc(a, sale)
     const competing = assert.rejects(rpc(b, { ...sale, request: randomUUID() }), /Insufficient stock/)
     // Demand proof the second backend actually waited for the first writer.
-    let blocked = false
-    for (let n = 0; n < 50 && !blocked; n++) {
-      blocked = (
-        await a.query('select $1::int=any(pg_blocking_pids($2::int)) blocked', [a.processID, b.processID])
-      ).rows[0].blocked
-      if (!blocked) await new Promise((r) => setTimeout(r, 20))
+    async function waiting() {
+      let blocked = false
+      for (let n = 0; n < 50 && !blocked; n++) {
+        blocked = (
+          await a.query('select $1::int=any(pg_blocking_pids($2::int)) blocked', [a.processID, b.processID])
+        ).rows[0].blocked
+        if (!blocked) await new Promise((r) => setTimeout(r, 20))
+      }
+      return blocked
     }
+    const blocked = await waiting()
     await a.query('commit')
     await competing
     assert.ok(blocked)
@@ -120,6 +124,46 @@ async function run() {
     assert.equal(result.entries.filter((e) => e.credit === 'Sales').length, 1)
     console.log(
       'Two PostgreSQL sessions verified. Second writer waited, oversell rejected, replay created no duplicate.'
+    )
+    await a.query(`reset role;
+      insert into rice.pool values ('pack/LAST',1);
+      insert into rice.offer(sku,name,pack,pool,units,price,published) values ('LAST','Last pack','1 kg','pack/LAST',1,300,1);
+      update rice.web_settings set sandbox=true,info='{"fee":"150","area":"Test City"}';
+      set role service_role`)
+    await b.query('reset role;set role service_role')
+    const order = {
+      mode: 'order',
+      attempt: randomUUID(),
+      guest: randomUUID(),
+      test: true,
+      details: {
+        payment: 'offline',
+        name: 'Guest A',
+        phone: '00000000000',
+        address: 'Sample Street',
+        area: 'Test City',
+      },
+      lines: [{ sku: 'LAST', name: 'Last pack', pack: '1 kg', price: 300, qty: 1 }],
+      fee: 150,
+      total: 450,
+    }
+    const buy = async (client, body) => (await client.query('select public.rice_guest($1) r', [body])).rows[0].r
+    await a.query('begin')
+    const receipt = await buy(a, order)
+    assert.ok(receipt.ref)
+    const other = buy(b, { ...order, guest: randomUUID(), attempt: randomUUID() })
+    const queued = await waiting()
+    await a.query('commit')
+    assert.equal((await other).error, 'stock')
+    assert.ok(queued)
+    assert.deepEqual(await buy(b, order), receipt)
+    await a.query('reset role')
+    assert.equal(
+      (await a.query('select count(*)::int n from rice.orders where web_order is not null')).rows[0].n,
+      1
+    )
+    console.log(
+      'Two guest sessions competed for the final pack. One receipt, one stock rejection and a safe retry.'
     )
   } finally {
     await Promise.allSettled([a.end(), b.end()])

@@ -21,26 +21,59 @@ export async function generateMetadata(): Promise<Metadata> {
               .trim()
           : undefined
   if (v.publicOnly && v.indexable) {
-    const canonical=origin() ? origin()+v.path : undefined
-    const image=origin()+'/static/impression-1024.webp'
-    return { title, description:v.copy, robots:{index:canIndex(),follow:canIndex()},
-      ...(canonical ? { alternates:{canonical},
-        openGraph:{title,description:v.copy,siteName:'Shaukat Rice Traders',type:'website',url:canonical,
-          images:[{url:image,width:1024,height:1024,alt:'An illustrated rice landscape inside a single grain'}]},
-        twitter:{card:'summary_large_image',title,description:v.copy,images:[image]}
-      } : {}) }
+    const canonical = origin() ? origin() + v.path : undefined
+    const image = origin() + '/static/impression-1024.webp'
+    return {
+      title,
+      description: v.copy,
+      robots: { index: canIndex(), follow: canIndex() },
+      ...(canonical
+        ? {
+            alternates: { canonical },
+            openGraph: {
+              title,
+              description: v.copy,
+              siteName: 'Shaukat Rice Traders',
+              type: 'website',
+              url: canonical,
+              images: [
+                {
+                  url: image,
+                  width: 1024,
+                  height: 1024,
+                  alt: 'An illustrated rice landscape inside a single grain',
+                },
+              ],
+            },
+            twitter: { card: 'summary_large_image', title, description: v.copy, images: [image] },
+          }
+        : {}),
+    }
   }
-  return { title, description:v.publicOnly ? v.copy : description, robots: { index: false, follow: false } }
+  return { title, description: v.publicOnly ? v.copy : description, robots: { index: false, follow: false } }
 }
 export default async function Layout({ children }: { children: ReactNode }) {
   const v = await view()
-  if (v.publicOnly && v.path.startsWith('/admin/')) {
-    return <html lang="en"><body className="office-body">{children}</body></html>
+  if (v.publicOnly && (v.path === '/admin' || v.path.startsWith('/admin/'))) {
+    return (
+      <html lang="en">
+        <body className={v.path === '/admin' ? 'signin-body' : 'office-body'}>{children}</body>
+      </html>
+    )
   }
   const owner = ['admin', 'workspace'].includes(v.mode)
   return (
     <html lang="en">
       <head>
+        {v.publicOnly && (
+          <link
+            rel="preload"
+            href="/static/fonts/dm-sans-latin-wght-normal.woff2"
+            as="font"
+            type="font/woff2"
+            crossOrigin="anonymous"
+          />
+        )}
         <link
           rel="preload"
           href="/static/fonts/instrument-serif-latin-400-normal.woff2"
@@ -48,21 +81,31 @@ export default async function Layout({ children }: { children: ReactNode }) {
           type="font/woff2"
           crossOrigin="anonymous"
         />
-        {[
-          'site',
-          'collection',
-          ...(['admin', 'workspace', 'team'].includes(v.mode) ? ['desk'] : []),
-          'atelier',
-          'checkout',
-          'journey',
-          ...(v.publicOnly?['market']:[]),
-        ].map((name) => (
+        {v.publicOnly && v.mode === 'home' && (
+          <link
+            rel="preload"
+            as="image"
+            href="/static/rice-580.webp"
+            imageSrcSet="/static/rice-580.webp 580w, /static/rice.webp 720w"
+            imageSizes="(max-width:700px) 94vw, 580px"
+          />
+        )}
+        {(v.publicOnly
+          ? ['market']
+          : [
+              'site',
+              'collection',
+              ...(['admin', 'workspace', 'team'].includes(v.mode) ? ['desk'] : []),
+              'atelier',
+              'checkout',
+              'journey',
+            ]
+        ).map((name) => (
           <link key={name} rel="stylesheet" href={'/static/' + name + '.css'} />
         ))}
       </head>
-      <body id="top" className={(v.publicOnly?'market ':'')+'page-' + v.mode + (owner ? ' owner' : '')}>
+      <body id="top" className={(v.publicOnly ? 'market ' : '') + 'page-' + v.mode + (owner ? ' owner' : '')}>
         <Header v={v} />
-        {v.publicOnly&&!v.demo&&['shop','detail','checkout','cart'].includes(v.mode)&&<div className="closed-band">Online ordering is closed. <a href="/contact">Contact options</a></div>}
         {children}
         <Footer v={v} />
         <Enhance />

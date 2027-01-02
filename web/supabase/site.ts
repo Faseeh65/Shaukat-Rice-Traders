@@ -19,17 +19,18 @@ export async function site(host: string | null): Promise<Site> {
       redirect: 'error',
       signal: AbortSignal.timeout(3000),
     })
-    if (!response.ok) return blankSite
+    if (!response.ok) return response.status === 404 ? blankSite : { ...blankSite, status: 'unavailable' }
     const { info, products, sandbox } = await response.json()
     if (!info || !products || (sandbox && !localStore(host))) return blankSite
     return {
+      status: 'ready',
       info,
       products,
       sandbox: sandbox === true && localStore(host),
       inbox: !!process.env.RICE_INBOX_KEY && info.inbox === 'open',
     }
   } catch {
-    return blankSite
+    return { ...blankSite, status: 'unavailable' }
   }
 }
 export async function guestRpc(command: Record<string, unknown>) {

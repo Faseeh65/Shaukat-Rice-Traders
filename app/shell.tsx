@@ -87,13 +87,13 @@ function Brand() {
     </a>
   )
 }
-export function Header({ v }: { v: Pick<View,'demo'|'samples'|'path'|'count'> & {publicOnly?:boolean} }) {
+export function Header({ v }: { v: Pick<View,'demo'|'samples'|'path'|'count'> & {publicOnly?:boolean,testStore?:boolean} }) {
   return (
     <>
       <a className="skip" href="#main">
         Skip to content
       </a>
-      {v.demo && !v.samples && <aside>Isolated test store · Synthetic data only · No real orders</aside>}
+      {(v.testStore||v.demo) && !v.samples && <aside>{v.publicOnly?'Private preview · Test products only · No real orders':'Isolated test store · Synthetic data only · No real orders'}</aside>}
       <header>
         <Brand />
         <nav id="navigation" aria-label="Main">
