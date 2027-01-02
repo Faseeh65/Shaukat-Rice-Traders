@@ -4,10 +4,24 @@ const fs = require('node:fs')
 const { PGlite, initialize, uid } = require('./fresh.cjs')
 const { randomUUID } = require('node:crypto')
 const packs = [
-  ['DEMO-BIR-5', '1121 Basmati', '5 kg', 2000, 'Biryani'],
-  ['DEMO-PUL-2', 'Super Basmati', '2 kg', 800, 'Pulao'],
-  ['DEMO-DAY-1', 'Everyday Long Grain', '1 kg', 300, 'Everyday'],
-  ['DEMO-BWL-1', 'Brown Rice', '1 kg', 450, 'Rice bowls'],
+  [
+    'DEMO-BIR-5',
+    '1121 Basmati',
+    '5 kg',
+    2000,
+    'Biryani',
+    'For distinct, long grains between layers of masala.',
+  ],
+  ['DEMO-PUL-2', 'Super Basmati', '2 kg', 800, 'Pulao', 'A fragrant choice for rice simmered in yakhni.'],
+  [
+    'DEMO-DAY-1',
+    'Everyday Long Grain',
+    '1 kg',
+    300,
+    'Everyday',
+    'A light, fluffy base for dal and daily curries.',
+  ],
+  ['DEMO-BWL-1', 'Brown Rice', '1 kg', 450, 'Rice bowls', 'A firmer bite for bowls with crunchy vegetables.'],
 ]
 const guest = {
   name: 'Test Guest',
@@ -42,7 +56,7 @@ async function prepare(db) {
 async function seed(db) {
   await db.transaction(async (tx) => {
     await tx.exec('select * from demo_only.owned')
-    for (const [sku, name, pack, price, dish] of packs) {
+    for (const [sku, name, pack, price, dish, description] of packs) {
       if (!(await tx.query('select 1 from demo_only.owned where sku=$1', [sku])).rows.length) {
         await tx.query('insert into rice.pool values($1,10)', ['pack/' + sku])
         await tx.query(
@@ -58,12 +72,12 @@ async function seed(db) {
           price,
         ])
       await tx.query(
-        "insert into rice.presentation(product,dish,description,tip) values($1,$2,'Illustrative test pack','') on conflict(product) do update set dish=excluded.dish",
-        [sku, dish]
+        "insert into rice.presentation(product,dish,description,tip) values($1,$2,$3,'') on conflict(product) do update set dish=excluded.dish,description=excluded.description",
+        [sku, dish, description]
       )
     }
     await tx.exec(
-      `update rice.web_settings set sandbox=true,info='{"area":"Test City","fee":"150","inbox":"open","delivery":"Local simulation only."}'`
+      `update rice.web_settings set sandbox=true,info='{"area":"Test City","fee":"150","inbox":"open","delivery":"Test deliveries are simulated. No dispatch will take place.","returns":"For this test, use Order help and the test reference. No goods or funds will change hands."}'`
     )
   })
 }
@@ -168,14 +182,38 @@ async function test(db) {
 async function main() {
   isolated()
   const action = process.argv[2]
-  if (!['run', 'test', 'seed', 'clean', 'browser', 'lab'].includes(action)) throw Error('Unknown action')
+  if (!['run', 'test', 'seed', 'clean', 'browser', 'lab', 'stop', 'check'].includes(action))
+    throw Error('Unknown action')
   const temp = ['test', 'browser', 'lab'].includes(action)
-  const folder = path.resolve('.review/shop-v2')
+  const folder = path.resolve('.review/shop-v3')
   if (
     !temp &&
     [path.resolve('.review'), folder].some((d) => fs.existsSync(d) && fs.lstatSync(d).isSymbolicLink())
   )
     throw Error('Unsafe directory')
+  if (action === 'stop') {
+    const file = path.resolve('.review/shop.stop')
+    if (fs.existsSync(file) && !fs.lstatSync(file).isFile()) throw Error('Invalid preview signal file')
+    fs.appendFileSync(file, '\n')
+    console.log('Sent a stop request to the local preview.')
+    return
+  }
+  const previewPort = 5392
+  if (!temp) {
+    // Do not rebuild or open a second file-backed database over a running preview.
+    const probe = require('node:net').createServer()
+    await new Promise((resolve, reject) => {
+      probe.on('error', () =>
+        reject(
+          Error(
+            'Preview port is busy. Stop this review with npm run shop:stop before seeding, rebuilding or cleaning.'
+          )
+        )
+      )
+      probe.listen(previewPort, '127.0.0.1', () => probe.close(resolve))
+    })
+    if (action === 'check') return
+  }
   const fresh = temp || !fs.existsSync(folder)
   if (!fresh && !fs.existsSync(path.join(folder, 'PG_VERSION')))
     throw Error('Unidentified local data directory')
@@ -197,7 +235,7 @@ async function main() {
       console.log('Four local packs ready')
       return
     }
-    await require('./local-shop.cjs')(db, action, guest)
+    await require('./local-shop.cjs')(db, action, guest, previewPort)
   } finally {
     await db.close()
   }

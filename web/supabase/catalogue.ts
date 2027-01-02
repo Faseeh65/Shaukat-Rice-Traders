@@ -61,8 +61,8 @@ export async function catalogueResult(
   base = hostedUrl,
   key = hostedKey,
   request = fetch
-): Promise<CataloguePack[] | null> {
-  if (!base || !key) return []
+): Promise<CataloguePack[] | null | undefined> {
+  if (!base || !key) return undefined
   try {
     if (!/^https:\/\/[a-z0-9]+\.supabase\.co\/?$/.test(base) || !key.startsWith('sb_publishable_'))
       throw Error('Invalid catalogue configuration')
@@ -81,6 +81,6 @@ export async function catalogueResult(
     return null
   }
 }
-export async function readCatalogue(...args: Parameters<typeof catalogueResult>){
- return (await catalogueResult(...args))??[]
+export async function readCatalogue(...args: Parameters<typeof catalogueResult>) {
+  return (await catalogueResult(...args)) ?? []
 }

@@ -2,7 +2,7 @@ import { headers } from 'next/headers'
 import { cache } from 'react'
 import { publicView, type PublicView } from './public-site'
 import { catalogueResult, readShopCopy } from '../web/supabase/catalogue'
-import { site } from '../web/supabase/site'
+import { site, localStore } from '../web/supabase/site'
 import type { View } from './model'
 
 export const view = cache(async (): Promise<View | PublicView> => {
@@ -12,15 +12,28 @@ export const view = cache(async (): Promise<View | PublicView> => {
     if (page.path.startsWith('/admin')) return page
     const [settings, rows, copy] = await Promise.all([
       site(h.get('host')),
-      ['home', 'shop', 'detail', 'sitemap', 'wholesale', 'cart', 'checkout'].includes(page.mode)
+      [
+        'home',
+        'shop',
+        'detail',
+        'sitemap',
+        'wholesale',
+        'cart',
+        'checkout',
+        'about',
+        'faq',
+        'delivery',
+      ].includes(page.mode)
         ? catalogueResult()
         : [],
       ['home', 'about', 'policies'].includes(page.mode) ? readShopCopy() : null,
     ])
     page.display = copy
     page.site = settings
+    page.testStore = localStore(h.get('host'))
     page.demo = settings.sandbox
     page.failed = rows === null
+    page.unconfigured = rows === undefined
     page.catalogue = (rows || []).map((p) => {
       const meta = settings.products[p.sku]
       return {
@@ -30,7 +43,7 @@ export const view = cache(async (): Promise<View | PublicView> => {
         group: meta?.group,
       }
     })
-    if (page.sku) {
+    if (page.sku && page.mode === 'detail') {
       const pack = page.catalogue.find((p) => p.sku === page.sku)
       if (!pack) {
         page.mode = page.failed ? 'unavailable' : 'missing'
