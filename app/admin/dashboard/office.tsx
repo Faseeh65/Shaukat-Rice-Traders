@@ -19,7 +19,9 @@ import {
   type Party,
   type Cart,
 } from '../../../web/office/books'
-import {ProductPhoto} from './product-photo'
+import { useRouter } from 'next/navigation'
+import { imageUrl } from '../../../web/shop'
+import { ProductPhoto, updatePhoto } from './product-photo'
 import {ShopManager} from './shop-manager'
 import { Brand, Icon, Modal, Table, type SymbolName, type Command } from './controls'
 import { EditorForm, type Editor } from './editor'
@@ -198,6 +200,9 @@ export function OfficeApp({
   notice?: string
 }) {
   const [data, setData] = useState(initial)
+  const router = useRouter()
+  const [photoSku, setPhotoSku] = useState('')
+  const photoRevision = (sku: string) => Object.hasOwn(images, sku) ? images[sku] : undefined
   const [screen, setScreen] = useState(
     notice === 'password'
       ? 'My account'
@@ -334,7 +339,7 @@ export function OfficeApp({
       stash(undefined)
     }
   }
-  async function save(command: Command) {
+  async function save(command: Command, photo?: File) {
     if (pending.current) return
     pending.current = true
     wait(true)
@@ -343,11 +348,25 @@ export function OfficeApp({
     if (request.current.body !== body) request.current = { body, key: crypto.randomUUID() }
     try {
       const { ref } = await officeRequest({ ...command, request: request.current.key })
+      // Storage requires a saved SKU. Never retry a successful stock edit to fix a photo.
+      let photoError = ''
+      if (command.kind === 'Item' && can('owner') && photo) {
+        try {
+          await updatePhoto(ref, photo, true)
+          router.refresh()
+        } catch (err) {
+          photoError = err instanceof Error ? err.message : 'Could not update the photo.'
+        }
+      }
       const next: Office = await officeRequest(null)
       setData(next)
       if (command.kind === 'ShopSettings' || command.kind === 'Procedures' || command.kind === 'WebSettings' || command.kind === 'WebProduct') markSettings((n) => n + 1)
       edit(undefined)
       select(undefined)
+      if (photoError) {
+        fail('Product ' + ref + ' saved. ' + photoError + ' Use the photo button next to the SKU to retry.')
+        return
+      }
       tell(
         next.docs.some((d) => d.ref === ref)
           ? 'Saved · ' + ref
@@ -484,7 +503,7 @@ export function OfficeApp({
                   i.listed ? 'Published' : 'Private',
                   <details key={i.sku}>
                     <summary>Product photo</summary>
-                    <ProductPhoto sku={i.sku} revision={Object.hasOwn(images, i.sku) ? images[i.sku] : undefined} />
+                    <ProductPhoto sku={i.sku} revision={photoRevision(i.sku)} inventory />
                   </details>,
                   <button
                     disabled={busy || (!i.listed && BigInt(i.retail) % 100n !== 0n)}
@@ -550,6 +569,18 @@ export function OfficeApp({
       return (
         <Table
           exportable={mayExport}
+          renderFirst={can('owner') ? (sku) => {
+            const revision = photoRevision(sku)
+            return (
+              <div className="inventory-sku">
+                {sku}
+                <button type="button" onClick={() => setPhotoSku(sku)}>
+                  {revision && <img src={imageUrl(sku, revision, true)} alt="" width={36} height={36} loading="lazy" />}
+                  {revision ? 'Edit photo' : 'Add photo'}
+                </button>
+              </div>
+            )
+          } : undefined}
           columns={[
             'SKU',
             'Rice',
@@ -944,6 +975,11 @@ export function OfficeApp({
           {toast}
         </div>
       )}
+      {photoSku && can('owner') && (
+        <Modal title={'Product photo · ' + photoSku} close={() => setPhotoSku('')}>
+          <ProductPhoto sku={photoSku} revision={photoRevision(photoSku)} inventory />
+        </Modal>
+      )}
       {selected && !editor && (
         <Modal large title={selected.name} close={() => select(undefined)}>
           <p>
@@ -1042,6 +1078,7 @@ export function OfficeApp({
           {error && <p role="alert">{error}</p>}
           <EditorForm
             key={editor.kind}
+            photoRevision={editor.product && photoRevision(editor.product.sku)}
             editor={editor}
             data={data}
             submit={save}

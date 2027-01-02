@@ -3,9 +3,24 @@ import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { imageUrl } from '../../../web/shop'
 
-type Props = { sku?: string; revision?: string }
+type Props = { sku?: string; revision?: string; inventory?: boolean; withProduct?: boolean }
 
-export function ProductPhoto({ sku, revision }: Props) {
+export async function updatePhoto(sku: string, photo: File | null, inventory: boolean) {
+  const form = new FormData()
+  form.set('sku', sku)
+  form.set('action', photo ? 'uploadPhoto' : 'removePhoto')
+  if (inventory) form.set('source', 'inventory')
+  if (photo) form.set('photo', photo)
+  const response = await fetch('/admin/action', { method: 'POST', body: form, redirect: 'error' })
+    .catch(() => { throw Error('Photo update could not be confirmed. Reload and check.') })
+  if (response.status === 409) throw Error('This SKU belongs to a separate website pack. Check the catalogue.')
+  if (response.status === 403) throw Error('Sign in again as the owner.')
+  if (response.status === 400 || response.status === 413)
+    throw Error('Use a valid JPG, PNG or WebP up to 4 MB and 25 megapixels.')
+  if (!response.ok) throw Error('Could not update the photo. Please retry.')
+}
+
+export function ProductPhoto({ sku, revision, inventory = false, withProduct = false }: Props) {
   const router = useRouter()
   const file = useRef<HTMLInputElement>(null)
   const [selected, show] = useState('')
@@ -37,36 +52,20 @@ export function ProductPhoto({ sku, revision }: Props) {
     if (!sku || busy || !file.current) return
     if (remove && !window.confirm('Remove the photo for ' + sku + '? The shop will use the default picture.'))
       return
-    const form = new FormData()
-    form.set('sku', sku)
-    form.set('action', remove ? 'removePhoto' : 'uploadPhoto')
-    if (!remove) {
-      const photo = file.current.files?.[0]
-      if (!photo) return
-      form.set('photo', photo)
-    }
+    const photo = file.current.files?.[0]
+    if (!remove && !photo) return
     fail('')
     note('')
     wait(true)
     try {
-      const response = await fetch('/admin/action', { method: 'POST', body: form, redirect: 'error' })
-      if (!response.ok) {
-        fail(
-          response.status === 403
-            ? 'Sign in again as the owner.'
-            : response.status === 400 || response.status === 413
-              ? 'Use a valid JPG, PNG or WebP up to 4 MB and 25 megapixels.'
-              : 'Could not update the photo. Please retry.'
-        )
-        return
-      }
+      await updatePhoto(sku, remove ? null : photo!, inventory)
       file.current.value = ''
       show('')
       save(remove ? undefined : String(Date.now()))
       router.refresh()
       note(remove ? 'Photo removed.' : 'Photo saved. It appears in the shop when this SKU is published.')
-    } catch {
-      fail('Photo update could not be confirmed. Reload the catalogue and check.')
+    } catch (err) {
+      fail(err instanceof Error ? err.message : 'Could not update the photo.')
     } finally {
       wait(false)
     }
@@ -97,7 +96,8 @@ export function ProductPhoto({ sku, revision }: Props) {
           />
         </label>
         <small>JPG, PNG or WebP · Up to 4 MB and 25 MP</small>
-        {sku && (
+        {withProduct && <small>The selected photo is saved with the product.</small>}
+        {sku && !withProduct && (
           <div className="photo-actions">
             <button type="button" disabled={busy || !selected} onClick={() => change(false)}>
               {busy ? 'Saving…' : version ? 'Replace photo' : 'Upload photo'}

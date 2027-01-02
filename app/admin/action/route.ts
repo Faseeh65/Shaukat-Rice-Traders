@@ -33,7 +33,13 @@ export async function POST(request:NextRequest) {
     const operation=form.get('action')
     const sku=form.get('sku')
     if(typeof sku!=='string'||!skuPattern.test(sku)||!['save','uploadPhoto','removePhoto'].includes(String(operation)))return new NextResponse(null,{status:400})
-    try{await dashboard(token)}catch{return new NextResponse(null,{status:403})}
+    try {
+      const { packs } = await dashboard(token)
+      if (form.get('source') === 'inventory' && packs.some(pack => pack.sku === sku))
+        return new NextResponse(null, { status: 409 })
+    } catch {
+      return new NextResponse(null, { status: 403 })
+    }
     const file=form.get('photo')
     if(file instanceof File&&file.size){
       try{photo=await productImage(file)}catch{

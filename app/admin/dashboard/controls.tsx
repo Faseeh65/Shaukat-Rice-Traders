@@ -96,10 +96,11 @@ export function download(data: Blob, name: string) {
 export function Table({
   columns,
   rows,
+  renderFirst,
   empty = 'No records found.',
   exportable = false,
   compact = false,
-}: { exportable?: boolean; compact?: boolean } & TableData) {
+}: { exportable?: boolean; compact?: boolean; renderFirst?: (value: string) => ReactNode } & TableData) {
   const [page, setPage] = useState(0)
   const [sort, setSort] = useState(-1)
   const [descending, setDescending] = useState(false)
@@ -174,7 +175,7 @@ export function Table({
             {list.slice(index * 12, index * 12 + 12).map((row, i) => (
               <tr key={i}>
                 {row.map((v, k) => (
-                  <td key={k}>{v}</td>
+                  <td key={k}>{k === 0 && renderFirst ? renderFirst(cell(v)) : v}</td>
                 ))}
               </tr>
             ))}

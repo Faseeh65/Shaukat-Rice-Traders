@@ -955,3 +955,17 @@
 .pack-photo .photo-actions button+button{background:white;border:1px solid #bda29b;color:#803529}
 .pack-photo [role=alert]{color:#803529}
 .pack-photo p{margin:8px 0 0}
+.inventory-sku {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  min-width: 104px;
+}
+.inventory-sku button {
+  white-space: nowrap;
+}
+.inventory-sku img {
+  object-fit: contain;
+  border-radius: 4px;
+  background: white;
+}

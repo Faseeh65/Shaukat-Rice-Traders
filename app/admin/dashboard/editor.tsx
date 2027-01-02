@@ -18,7 +18,8 @@ import {
   type Document,
   type Party,
 } from '../../../web/office/books'
-import { Field, type Command, type Submit } from './controls'
+import { Field, type Command } from './controls'
+import { ProductPhoto } from './product-photo'
 
 const expenses = [
   'Salaries',
@@ -61,6 +62,7 @@ export type Editor = {
   member?: Office['members'][number]
 }
 export function EditorForm({
+  photoRevision,
   data,
   editor,
   submit,
@@ -69,7 +71,8 @@ export function EditorForm({
 }: {
   data: Office
   editor: Editor
-  submit: Submit
+  photoRevision?: string
+  submit: (command: Command, photo?: File) => Promise<void>
   busy: boolean
   quick: (cart: Cart) => void
 }) {
@@ -307,13 +310,15 @@ export function EditorForm({
       onSubmit={(e) => {
         e.preventDefault()
         try {
-          const command = prepare(new FormData(e.currentTarget))
+          const form = new FormData(e.currentTarget)
+          const command = prepare(form)
           setError('')
           if ((manual || kind === 'Close' || kind === 'Member') && !confirm) {
             setConfirm(true)
             return
           }
-          void submit(command)
+          const photo = kind === 'Item' && can('owner') ? form.get('photo') : null
+          void submit(command, photo instanceof File && photo.size ? photo : undefined)
         } catch (err) {
           setError(err instanceof Error ? err.message : 'Check the entered values.')
         }
@@ -323,6 +328,9 @@ export function EditorForm({
         <p className="hint">
           Linked to {source.ref} · {source.snapshot.party.name || 'Walk-in'}
         </p>
+      )}
+      {kind === 'Item' && can('owner') && (
+        <ProductPhoto sku={product?.sku} revision={photoRevision} inventory withProduct />
       )}
       <div className="fields">
         {record && (
