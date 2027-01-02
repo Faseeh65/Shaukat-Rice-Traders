@@ -70,7 +70,7 @@ export function ShopManager({
             <small>
               {new Date(created * 1000).toLocaleString('en-GB', { timeZone: 'Asia/Karachi' })} PKT · {id}
             </small>
-            <p>{m.reply}</p>{m.reference&&<p>Order reference · {m.reference}</p>}
+            <p>{m.reply}</p>
             <p>{[m.business, m.city, m.rice, m.quantity, m.frequency].filter(Boolean).join(' · ')}</p>
             <p>{m.message}</p>
           </section>

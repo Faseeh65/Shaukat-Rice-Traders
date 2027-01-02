@@ -1,6 +1,6 @@
 # Storefront and owner handoff
 
-See the [January redesign report](review/README.md) for current captures, test results and the one-command preview. The earlier results below document the previous release candidate.
+See the [January redesign report](review/README.md) for archived captures, historical test results and the one-command preview. The earlier results below document the previous release candidate.
 
 This is a local release candidate. No deployment, production migration, real orders, payment collection or customer communication occurred. The five existing SQL migrations are unchanged.
 

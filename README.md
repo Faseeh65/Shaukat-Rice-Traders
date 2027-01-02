@@ -1,6 +1,6 @@
 # Shaukat Rice Traders
 
-**[Open the private shop](http://127.0.0.1:5392)** after running `npm run preview`. It opens with four fictional packs, a local inbox and offline checkout. Use **Test City** for delivery. For a new clone, see the [setup, screenshots and validation report](docs/review/README.md). [Merchant inputs and the approval checklist](docs/merchant-inputs.md) describe the path to real products.
+**[Open the private shop](http://127.0.0.1:5392)** after running `npm run preview`. It opens with four fictional packs, a local inbox and offline checkout. Use **Test City** for delivery. For a new clone, see the [preview setup and archived redesign review](docs/review/README.md). [Merchant inputs and the approval checklist](docs/merchant-inputs.md) describe the path to real products.
 
 Open **Admin Login.cmd** to sign in at the [live office](https://shaukat-rice-traders245.vercel.app/admin). The default development and production commands run the Next.js application with Supabase PostgreSQL. The Python/SQLite environment is reserved for explicit training and tests.
 

@@ -12,18 +12,7 @@ export const view = cache(async (): Promise<View | PublicView> => {
     if (page.path.startsWith('/admin')) return page
     const [settings, rows, copy] = await Promise.all([
       site(h.get('host')),
-      [
-        'home',
-        'shop',
-        'detail',
-        'sitemap',
-        'wholesale',
-        'cart',
-        'checkout',
-        'about',
-        'faq',
-        'delivery',
-      ].includes(page.mode)
+      ['home', 'shop', 'detail', 'sitemap', 'wholesale', 'cart', 'checkout'].includes(page.mode)
         ? catalogueResult()
         : [],
       ['home', 'about', 'policies'].includes(page.mode) ? readShopCopy() : null,

@@ -17,12 +17,7 @@ module.exports = async function buyers(base, db, guest, password) {
       .fill(value)
   const check = async (text) => assert.ok((await p.locator('main').innerText()).includes(text), text)
   const snap = async (name) =>
-    p.screenshot({
-      path: 'docs/review/after/' + name + '.jpg',
-      quality: 85,
-      fullPage: true,
-      animations: 'disabled',
-    })
+    p.screenshot({ path: '.review/rollback/' + name + '.png', fullPage: true, animations: 'disabled' })
   const size = async (width) => {
     await p.setViewportSize({ width, height: width < 500 ? 844 : 940 })
     assert.ok(
@@ -42,38 +37,18 @@ module.exports = async function buyers(base, db, guest, password) {
     for (const width of [390, 1440]) {
       p = await page(width)
       await goto('/')
+      await p.locator('.film .opening h1').waitFor()
       await p.locator('.featured .pack-card').first().waitFor()
-
-      // Keyboard focus can scroll the viewport. Compare positions in the document.
       await p.evaluate(() => document.fonts.ready)
-      const buyPosition = () =>
-        p.locator('.spot-order>.button').evaluate((el) => el.getBoundingClientRect().top + window.scrollY)
-      const originalPosition = await buyPosition()
-      const study = p.getByRole('tab', { name: 'The grain' })
-      await study.press('ArrowRight')
-      await p.getByRole('tab', { name: 'The dish', selected: true }).press('ArrowRight')
-      await p.locator('.spec').getByText('DEMO-BIR-5').waitFor()
-      assert.ok(
-        Math.abs((await buyPosition()) - originalPosition) < 1,
-        'Purchase action shifted during the study'
-      )
-      await p.getByRole('tab', { name: 'The pack' }).press('Home')
-      await p.locator('.dish-switch select').selectOption('DEMO-PUL-2')
-      await p.locator('.spot-name').getByText('Super Basmati').waitFor()
+      await p.screenshot({ path: '.review/rollback/home-' + width + '.jpg' })
       await p.locator('.finder').press('Enter')
-      await click('Biryani', p.locator('dialog[open]'))
-      await p.locator('.finder-panel[open] a[href="/shop?dish=Biryani"]').waitFor()
+      await click('Biryani')
+      await p.locator('.finder-panel a[href="/shop?dish=Biryani"]').waitFor()
       await p.keyboard.press('Escape')
       assert.ok(await p.locator('.finder').evaluate((el) => document.activeElement === el))
       for (const [i, sku] of ['DEMO-BIR-5', 'DEMO-PUL-2', 'DEMO-DAY-1', 'DEMO-BWL-1'].entries()) {
-        const feature = p.locator('.dish-feature')
-        const choice = feature.locator('.dish-list button').nth(i)
-        await choice.press('Enter')
-        await feature.locator('a[href="/rice/' + sku + '"]').waitFor()
-        assert.equal(await choice.getAttribute('aria-pressed'), 'true')
-        assert.ok((await feature.locator('.dish-copy p').innerText()).length > 30)
-        await feature.locator('button.inline-link').press('Enter')
-        const dialog = p.locator('.finder-panel[open]')
+        await p.locator('[data-choice="' + i + '"]').press('Enter')
+        const dialog = p.locator('.finder-panel')
         await dialog
           .locator('a[href="/rice/' + sku + '"]')
           .first()
@@ -81,11 +56,6 @@ module.exports = async function buyers(base, db, guest, password) {
         await p.keyboard.press('Escape')
       }
       await goto('/shop#search')
-      if (width === 390) {
-        await click('Filters & sort')
-        await p.keyboard.press('Escape')
-        assert.ok(await p.locator('.filter-trigger').evaluate((el) => el === document.activeElement))
-      }
       await fill('q', 'basmati')
       await p.locator('#search').press('Enter')
       await p.waitForURL('**/shop?q=basmati')
@@ -160,14 +130,12 @@ module.exports = async function buyers(base, db, guest, password) {
       ['/wholesale?sku=DEMO-BIR-5', true],
     ]) {
       await goto(url)
-      if (!trade) await fill('reference', 'TEST-REF')
       await fill('name', guest.name)
       await fill('reply', 'buyer@example.test')
       if (trade) {
         assert.match(await p.locator('[name=rice]').inputValue(), /1121/)
         await fill('city', guest.area)
-        await fill('quantity', '63 kg')
-        await fill('frequency', 'Weekly')
+        await fill('quantity', '50 kg')
       } else await p.locator('select[name=topic]').selectOption('Product')
       await fill('message', 'Test question')
       if (!trade) {
@@ -209,61 +177,6 @@ module.exports = async function buyers(base, db, guest, password) {
     ]) {
       await goto(path)
       for (const width of [360, 390, 768, 1024, 1366, 1440, 320]) await size(width)
-      const label = {
-        '/': 'home',
-        '/shop': 'shop',
-        '/rice/DEMO-BIR-5': 'product',
-        '/wholesale': 'trade',
-        '/contact': 'contact',
-        '/about': 'about',
-        '/faq': 'faq',
-        '/delivery': 'delivery',
-        '/returns': 'returns',
-      }[path]
-      assert.equal(await p.locator('h1').count(), 1)
-      assert.match(await p.locator('meta[name=robots]').getAttribute('content'), /noindex/)
-      if (path === '/faq') {
-        await p.getByText('How do I compare pack prices?', { exact: false }).first().click()
-        await check('PKR 2,000 for 5 kg, or PKR 400 per kg')
-        await check('PKR 450 per kg')
-        assert.equal(await p.locator('#trade').count(), 1)
-      }
-      if (path === '/wholesale') {
-        await p.locator('.worksheet select').selectOption('DEMO-BIR-5')
-        await p.locator('.worksheet input[type=number]').fill('63')
-        await check('13 packs · 65 kg')
-        await check('2 kg extra')
-        await check('PKR 26,000')
-        await check('exceeds the packs available')
-      }
-      if (label)
-        for (const width of [390, 1440]) {
-          await size(width)
-          await p.evaluate(async () => {
-            await document.fonts.ready
-            await Promise.all(
-              Array.from(document.images, (im) => {
-                im.loading = 'eager'
-                return im.decode().catch(() => {})
-              })
-            )
-          })
-          await snap(label + '-' + width)
-        }
-      if (path === '/') {
-        for (const [width, height] of [
-          [1363, 936],
-          [1366, 768],
-          [390, 844],
-        ]) {
-          await p.setViewportSize({ width, height })
-          const box = await p.locator('.spot-order>.button').boundingBox()
-          assert.ok(box.y + box.height <= height, JSON.stringify(box))
-          if (width === 1363 || width === 390) {
-            await p.screenshot({ path: 'docs/review/after/first-view-' + width + '.jpg', quality: 90 })
-          }
-        }
-      }
       await size(1440)
       // At 200% browser zoom a 1440px screen has a 720 CSS px layout viewport.
       await session.send('Emulation.setDeviceMetricsOverride', {
@@ -276,44 +189,24 @@ module.exports = async function buyers(base, db, guest, password) {
       await session.send('Emulation.clearDeviceMetricsOverride')
       if (path === '/rice/DEMO-BIR-5') {
         await size(390)
-        await p.evaluate(() => scrollTo(0, 0))
+        await snap('product-390')
         const button = await p.locator('.sticky-buy').boundingBox()
         const checker = await p.locator('label').filter({ hasText: 'Check area' }).boundingBox()
         assert.ok(button.y + button.height <= checker.y)
-        await p.route('**/static/handi*.webp', (r) => r.abort())
+        await p.route('**/static/handi.webp', (r) => r.abort())
         await p.reload()
-        await p.locator('.study').getByText('Photo unavailable').waitFor()
-        await p.unroute('**/static/handi*.webp')
+        await p.getByText('Photo unavailable').waitFor()
+        await p.unroute('**/static/handi.webp')
       }
     }
     console.log('Template widths and error checks', errors)
     await size(1440)
-    await p.close()
-    p = await page(1440)
     await goto('/shop?q=basmati&dish=Biryani')
-    await snap('filtered-1440')
-    assert.equal(await p.locator('.pack-card').count(), 1)
-    await p.locator('.selected-guide a[href="#results"]').click()
-    assert.equal(await p.evaluate(() => document.activeElement.id), 'results')
-
     await p.locator('h3 a').click()
-    await p.getByRole('heading', { level: 1, name: '1121 Basmati' }).waitFor()
+    await checkAfter(p, '1121 Basmati')
     await p.goBack()
     await p.locator('html.js .pack-card h3').waitFor()
     assert.match(p.url(), /dish=Biryani/)
-    await p.reload()
-    await p.locator('.results-bar').getByText('Reset all').click()
-    await p.waitForURL(base + '/shop')
-    assert.equal(await p.locator('.pack-card').count(), 4)
-    for (const [dish, name] of [
-      ['Everyday+meals', 'Everyday Long Grain'],
-      ['Rice%20bowls', 'Brown Rice'],
-      ['Rice+bowls', 'Brown Rice'],
-      ['Pulao', 'Super Basmati'],
-    ]) {
-      await goto('/shop?dish=' + dish)
-      assert.equal(await p.locator('.pack-card h3').innerText(), name)
-    }
     await goto('/shop?q=unmatched')
     await check('No matches')
     await db.exec(`insert into rice.pool values('pack/SMALL',10);
@@ -342,37 +235,16 @@ module.exports = async function buyers(base, db, guest, password) {
     await goto('/cart')
     await check('Pack unavailable')
     console.log('Variants, filters, Back, stale price and expired cart checks passed')
-    await db.exec(
-      "insert into rice.pool values('pack/SOLD',0);insert into rice.offer(sku,name,pack,pool,units,price,published) values('SOLD','Sold example','1 kg','pack/SOLD',1,500,1)"
-    )
-    await goto('/shop?q=SOLD')
-    await check('Sold out')
-    await db.exec('update rice.web_settings set sandbox=false')
-    await goto('/checkout')
-    await check('Online orders are paused')
-    await goto('/contact')
-    await fill('name', guest.name)
-    await fill('reply', 'buyer@example.test')
-    await fill('message', 'Closed shop test')
-    await p.locator('select[name=topic]').selectOption('General')
-    await click('Send enquiry')
-    await p.getByText('Enquiry received').waitFor()
-    assert.equal((await query('select id from rice.enquiry')).length, 3)
-    assert.equal((await query('select ref from rice.orders')).length, 4)
-    await db.exec('update rice.web_settings set sandbox=true')
     await goto('/admin')
+    await p.locator('.rice-signin form').waitFor()
     await fill('email', 'owner@example.test')
     await fill('password', password)
     await click('Sign in')
     await p.waitForURL('**/admin/dashboard')
     const rail = p.locator('.rail')
     await click('Website', rail)
-    await click('Product catalogue', rail)
-    await p.locator('summary').filter({ hasText: 'Store readiness' }).click()
-    await check('Front and back photos outstanding')
     await click('Enquiry inbox', rail)
     await check('Test question')
-    await check('TEST-REF')
     await snap('inbox-1440')
     await click('Storefront orders', rail)
     await check('PKR 4,150')

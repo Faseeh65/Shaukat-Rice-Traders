@@ -81,7 +81,7 @@ export function Add({ pack, qty }: { pack: Pack; qty: number }) {
       <dialog className="panel" ref={dialog} aria-label="Added to cart">
         <h2>Added to cart</h2>
         <p role="status">
-          Added subtotal · {qty} × {pack.name} · {pack.pack} · {money(qty * pack.price)}
+          {qty} × {pack.name} · {pack.pack} · {money(qty * pack.price)}
         </p>
         <div className="cluster">
           <a className="button" href="/checkout">
@@ -95,17 +95,6 @@ export function Add({ pack, qty }: { pack: Pack; qty: number }) {
   )
 }
 export function useDraft(id: string) {
-  const [messages, mark] = useState<Info>({})
-  function validate(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) {
-    mark((prev) => ({ ...prev, [el.name]: el.validationMessage }))
-  }
-  function feedback(name: string) {
-    return messages[name] ? (
-      <span className="field-error" id={name + '-error'} role="alert">
-        {messages[name]}
-      </span>
-    ) : null
-  }
   const [values, set] = useState<Info>({})
   useEffect(() => {
     try {
@@ -122,19 +111,11 @@ export function useDraft(id: string) {
     return {
       name,
       value: values[name] || '',
-      'aria-invalid': messages[name] ? true : undefined,
-      'aria-describedby': messages[name] ? name + '-error' : undefined,
-      onInvalid: (e: React.SyntheticEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
-        validate(e.currentTarget),
-      onBlur: (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
-        validate(e.currentTarget),
-      onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-        if (messages[name]) validate(e.currentTarget)
-        update({ ...values, [name]: e.target.value })
-      },
+      onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+        update({ ...values, [name]: e.target.value }),
     }
   }
-  return { values, update, field, feedback }
+  return { values, update, field }
 }
 export async function send(body: object) {
   try {
@@ -216,7 +197,7 @@ export function Confirmation() {
           <p>
             {receipt.details.area} · {receipt.details.address}
           </p>
-          <p>This test is complete. No payment or delivery will take place.</p>
+          <p>This simulation is complete. No payment or delivery will take place.</p>
         </div>
       ) : (
         <p role="status">{status}</p>
@@ -240,14 +221,14 @@ export function Area({ info, weight = 0 }: { info: Info; weight?: number }) {
           ? fee === null
             ? 'Delivery unavailable for this area or weight.'
             : money(fee) + ' delivery'
-          : 'Service area · ' + info.area}
+          : 'Enter your city or area.'}
       </p>
     </div>
   )
 }
 export function Basket({ packs, info, checkout }: { packs: Pack[]; info: Info; checkout: boolean }) {
   const [items, set] = useState<Item[]>()
-  const { field, values, feedback } = useDraft('guestDraft')
+  const { field, values } = useDraft('guestDraft')
   const [issue, fail] = useState('')
   const [busy, wait] = useState(false)
   const lock = useRef(false)
@@ -347,7 +328,7 @@ export function Basket({ packs, info, checkout }: { packs: Pack[]; info: Info; c
           <div className="sheet">
             {rows?.map(({ i, pack }) => (
               <div className="cart-line" key={i.sku}>
-                <img src="/static/rice-580.webp" alt="Rice in a bowl" width="76" height="76" />
+                <img src="/static/rice.webp" alt="Rice in a bowl" width="76" height="76" />
                 <div>
                   <strong>{pack?.name || i.sku}</strong> · {pack?.pack}
                   <p>
@@ -386,20 +367,8 @@ export function Basket({ packs, info, checkout }: { packs: Pack[]; info: Info; c
                 <form method="post" action="/guest" onSubmit={place}>
                   <h2>Guest details</h2>
                   <label>
-                    Service area
-                    <input {...field('area')} required autoComplete="address-level2" placeholder={info.area} />
-                    {feedback('area')}
-                  </label>
-                  {values.area && fee === null && (
-                    <p role="alert">
-                      Delivery unavailable for this area or weight.{' '}
-                      <a href="/wholesale">Ask about trade supply</a>
-                    </p>
-                  )}
-                  <label>
                     Full name
                     <input {...field('name')} required minLength={2} maxLength={100} autoComplete="name" />
-                    {feedback('name')}
                   </label>
                   <label>
                     Phone
@@ -411,9 +380,17 @@ export function Basket({ packs, info, checkout }: { packs: Pack[]; info: Info; c
                       pattern="[+]?[0-9]{7,15}"
                       title="7 to 15 digits"
                     />
-                    {feedback('phone')}
                   </label>
-
+                  <label>
+                    Service area
+                    <input {...field('area')} required autoComplete="address-level2" placeholder={info.area} />
+                  </label>
+                  {values.area && fee === null && (
+                    <p role="alert">
+                      Delivery unavailable for this area or weight.{' '}
+                      <a href="/wholesale">Ask about trade supply</a>
+                    </p>
+                  )}
                   <label>
                     Delivery address
                     <textarea
@@ -423,10 +400,8 @@ export function Basket({ packs, info, checkout }: { packs: Pack[]; info: Info; c
                       maxLength={300}
                       autoComplete="street-address"
                     />
-                    {feedback('address')}
                   </label>
                   <p>Offline test payment · No charge</p>
-                  <p>Other charges · PKR 0</p>
                   <Totals lines={lines} fee={fee} />
                   <p>
                     Review <a href="/terms">terms</a>, <a href="/returns">returns</a> and{' '}

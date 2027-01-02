@@ -1,4 +1,3 @@
-import {Readiness} from './readiness'
 import { redirect } from 'next/navigation'
 import { sessionToken } from '../session'
 import { ApiError, dashboard, office, type Pack } from '../../../web/supabase/admin'
@@ -44,7 +43,6 @@ export default async function AdminDashboard({searchParams}:{searchParams:Promis
     <section>
       <h2>Products &amp; stock</h2>
       <p>{data.packs.length} packs · {data.packs.filter(p=>p.published).length} published · <a href="/shop">View shop</a></p>
-      <Readiness packs={data.packs}/>
       <details><summary>Add a pack</summary><PackForm/></details>
       {data.packs.map(item=><details key={item.sku}>
         <summary>{item.name} · {item.pack} · PKR {item.price?.toLocaleString('en-US')} · {item.published?'Published':'Draft'}</summary>

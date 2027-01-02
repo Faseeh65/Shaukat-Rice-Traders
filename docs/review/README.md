@@ -1,4 +1,6 @@
-# Shaukat Rice Traders • private release review
+# Shaukat Rice Traders • archived redesign review
+
+> The storefront and admin screens were restored to the layout from `a6bbb5f`. The screenshots, design notes, performance figures and readiness panel described here document the former redesign. Running the local preview now shows the restored interface with the same isolated catalogue and checkout.
 
 **[Open the populated shop](http://127.0.0.1:5392)** • **[Shop](http://127.0.0.1:5392/shop)** • **[Supply planner](http://127.0.0.1:5392/wholesale)**
 

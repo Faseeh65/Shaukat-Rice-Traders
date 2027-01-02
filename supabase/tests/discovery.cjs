@@ -73,7 +73,7 @@ async function run() {
   visible = false
   assert.ok(!(await get('/sitemap.xml')).includes('/rice/CHECK'))
   assert.equal((await fetch(base + '/rice/CHECK')).status, 404)
-  assert.match(await get('/shop'), /There are no packs on sale today/)
+  assert.match(await get('/shop'), /No packs have been published/)
   failure = true
   assert.match(await get('/shop'), /load the collection/)
   console.log(
