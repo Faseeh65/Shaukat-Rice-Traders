@@ -237,6 +237,16 @@ module.exports = async function buyers(base, db, guest, password) {
     console.log('Variants, filters, Back, stale price and expired cart checks passed')
     await goto('/admin')
     await p.locator('.rice-signin form').waitFor()
+    assert.equal(await p.locator('header, footer').count(), 0)
+    for (const width of [390, 1440]) {
+      await size(width)
+      const card = await p.locator('.rice-signin section').boundingBox()
+      assert.ok(Math.abs(card.x + card.width / 2 - width / 2) <= 1, 'Centered admin sign-in')
+    }
+    await click('Show password')
+    assert.equal(await p.locator('#password').getAttribute('type'), 'text')
+    await click('Hide password')
+    assert.equal(await p.locator('#password').getAttribute('type'), 'password')
     await fill('email', 'owner@example.test')
     await fill('password', password)
     await click('Sign in')

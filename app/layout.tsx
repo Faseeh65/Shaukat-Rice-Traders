@@ -34,8 +34,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export default async function Layout({ children }: { children: ReactNode }) {
   const v = await view()
-  if (v.publicOnly && v.path.startsWith('/admin/')) {
-    return <html lang="en"><body className="office-body">{children}</body></html>
+  if (v.publicOnly && (v.path === '/admin' || v.path.startsWith('/admin/'))) {
+    return (
+      <html lang="en">
+        <body className={v.path === '/admin' ? 'signin-body' : 'office-body'}>{children}</body>
+      </html>
+    )
   }
   const owner = ['admin', 'workspace'].includes(v.mode)
   return (
